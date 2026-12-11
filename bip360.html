@@ -123,7 +123,7 @@
 <h3>Copyright</h3>
 <p>This document is licensed under the 3-clause BSD license.</p>
 <h3>Motivation</h3>
-<p>The primary threat to Bitcoin from Cryptographically Relevant Quantum Computers (CRQCs) is their potential to break the key cryptographic assumption which secures the digital signatures used in Bitcoin.<sup id="cite_ref_1"><a href="#cite_ref_1">1</a></sup> More specifically, <a href="https://arxiv.org/pdf/quant-ph/0301141" target="_blank">Shor's algorithm</a> enables a CRQC to solve the Discrete Logarithm Problem (DLP) exponentially faster than classical methods.<sup id="cite_ref_2"><a href="#cite_ref_2">2</a></sup> This allows the derivation of private keys from public keys - a process referred to here as quantum key recovery.<sup id="cite_ref_3"><a href="#cite_ref_3">3</a></sup> While it is unclear when or if CRQCs will become viable in the future, we propose the addition of a quantum-resistant, <a href="#script-tree-output-type">script tree output type</a> for those interested in this level of protection</p>
+<p>The primary threat to Bitcoin from Cryptographically Relevant Quantum Computers (CRQCs) is their potential to break the key cryptographic assumption which secures the digital signatures used in Bitcoin.<sup id="cite_ref_1"><a href="#cite_note_1">1</a></sup> More specifically, <a href="https://arxiv.org/pdf/quant-ph/0301141" target="_blank">Shor's algorithm</a> enables a CRQC to solve the Discrete Logarithm Problem (DLP) exponentially faster than classical methods.<sup id="cite_ref_2"><a href="#cite_note_2">2</a></sup> This allows the derivation of private keys from public keys - a process referred to here as quantum key recovery.<sup id="cite_ref_3"><a href="#cite_note_3">3</a></sup> While it is unclear when or if CRQCs will become viable in the future, we propose the addition of a quantum-resistant, <a href="#script-tree-output-type">script tree output type</a> for those interested in this level of protection</p>
 <p>While some may balk at the potential threat of quantum computers to Bitcoin given their limited functionality to date, some others - including governments, corporations and some existing and potential Bitcoin users - are concerned about their potential for advancement. The Commercial National Security Algorithm Suite (CNSA) 2.0, for instance, has mandated software and networking equipment to be upgraded to post-quantum schemes by 2030, with browsers and operating systems fully upgraded by 2033. Additionally, according to NIST IR 8547, Elliptic Curve Cryptography (ECC) is planned to be disallowed within the US federal government after 2035 (with an exception made for hybrid cryptography, or the use of ECC and post-quantum algorithms together). These kinds of mandates have triggered concern by some ECC users, including some Bitcoin users who prefer to be prepared out of an abundance of caution.</p>
 <p>In the most optimistic case, wherein quantum computers never pose a significant risk to ECC, we understand that the possibility of quantum advancement alone may be influencing adoption and broad confidence in the Bitcoin network. In other words, we believe users' fear of quantum computers may be worth addressing regardless of CRQC viability. Given these concerns, we think it's worth considering simple low risk changes that create options for using Bitcoin in a quantum-resistant way.</p>
 <p>As a conservative first step in this effort, we propose Pay-to-Merkle-Root (P2MR), a script tree output that can be used in a quantum resistant manner.</p>
@@ -151,7 +151,7 @@
 <li>Taproot outputs (starts with bc1p)</li>
 </ul>
 <p><nowiki>*</nowiki> Funds in P2PKH, P2SH, P2WPKH, P2WSH, and P2MR outputs can become vulnerable to long exposure quantum attacks anytime their script reveals a public key.</p>
-<p>Note: Extended public keys, commonly known as "xpubs," and wallet descriptors also reveal quantum vulnerable public key information. For further clarification on quantum attack vectors, please refer to the <a href="#Glossary" target="_blank">Glossary of Terms</a>.</p>
+<p>Note: Extended public keys, commonly known as "xpubs," and wallet descriptors also reveal quantum vulnerable public key information. For further clarification on quantum attack vectors, please refer to the <a href="#Glossary">Glossary of Terms</a>.</p>
 <h2>Design</h2>
 <p>Pay-to-Merkle-Root (P2MR) is a proposed new output type that commits to the root of a script tree. It operates with nearly the same functionality as P2TR (Pay-to-Taproot) outputs, but with the quantum vulnerable key path spend removed.</p>
 <p>In other words, P2MR outputs commit to the Merkle root of a script tree without committing to an internal key. The script(s) being committed to, however, may contain a key or key-hash.</p>
@@ -184,7 +184,7 @@ control block = [control byte, 32*m byte Merkle path] # m is the depth of the sc
 <li>Create the safest possible path for the addition of post-quantum signature integrations, in the event that they are used in the future.</li>
 </ol>
 <p>Importantly, we are proposing a script tree output, i.e. an output type that supports tapscript, that is resistant to long exposure attacks. While some existing output types are already resistant to long exposure attacks (e.g. P2WSH), no such output type supports tapscript — a feature that may be required for practical implementation of post-quantum signature opcodes.</p>
-<p>P2WSH, for instance, does not support tapscript and as such does not support the OP_SUCCESSx opcode update path that will be critical for the integration of post-quantum OP_CHECKSIG opcodes into Bitcoin.<sup id="cite_ref_4"><a href="#cite_ref_4">4</a></sup></p>
+<p>P2WSH, for instance, does not support tapscript and as such does not support the OP_SUCCESSx opcode update path that will be critical for the integration of post-quantum OP_CHECKSIG opcodes into Bitcoin.<sup id="cite_ref_4"><a href="#cite_note_4">4</a></sup></p>
 <p>Version 0.12.0 of this BIP made depth-zero P2MR trees anyone-can-spend in response to <a href="https://groups.google.com/g/bitcoindev/c/p8AVEmAtWdA" target="_blank">concerns</a> that their smaller witnesses could encourage protocols to use a single script leaf instead of a cooperative spending path, weakening Taproot's privacy incentives. Version 0.13.0 restores normal script execution for these trees. Wallet policy may still discourage their creation, and relay policy may discourage their spends, without changing consensus validity.</p>
 <ol start="3">
 <li>Facilitate gradual integration of quantum resistant features that can be carried out iteratively as quantum computers evolve. This approach encourages responsiveness to the current threat-level, while avoiding heavy-handedness in our reactions to a potential threat.</li>
@@ -225,7 +225,7 @@ control block = [control byte, 32*m byte Merkle path] # m is the depth of the sc
 <ul>
 <li>Call the second-to-last stack element <em>s</em>, the script (as defined in <a href="https://github.com/bitcoin/bips/blob/master/bip-0341.mediawiki" target="_blank">BIP 341</a>)</li>
 <li>The last stack element is called the control block <em>c</em>, and must have length <em>1 + 32 * m</em>, for a value of <em>m</em> that is an integer between 0 and 128, inclusive. Fail if it does not have such a length.</li>
-<li>Let <em>v = c[0] &amp; 0xfe</em> be the <em>leaf version</em> (as defined in <a href="https://github.com/bitcoin/bips/blob/master/bip-0341.mediawiki" target="_blank">BIP 341</a>). To maintain <em>leaf version</em> encoding compatibility the last bit of c[0] is unused and must be 1.<sup id="cite_ref_5"><a href="#cite_ref_5">5</a></sup></li>
+<li>Let <em>v = c[0] &amp; 0xfe</em> be the <em>leaf version</em> (as defined in <a href="https://github.com/bitcoin/bips/blob/master/bip-0341.mediawiki" target="_blank">BIP 341</a>). To maintain <em>leaf version</em> encoding compatibility the last bit of c[0] is unused and must be 1.<sup id="cite_ref_5"><a href="#cite_note_5">5</a></sup></li>
 <li>Let <em>k<sub>0</sub> = hash<sub>TapLeaf</sub>(v || compact_size(size of s) || s)</em>; also call it the <em>tapleaf hash</em>.</li>
 <li>For <em>j</em> in <em>[0,1,...,m-1]</em>:
 <ul>
@@ -310,7 +310,7 @@ control block = [size] [control byte] [Merkle path] (1 + 32*m bytes of data, plu
 <h2>Conclusion</h2>
 <p>In this proposal, we adopt a "prepared not scared" approach to the possible advancement of quantum computing and offer Bitcoin users an option for increased protection if they so choose. This BIP does not take a position on any specific quantum computing timeline, but rather proposes a flexible and unobtrusive option for users that wish to mitigate this risk according to their own estimate of the timeline.</p>
 <p>This is an issue that has been discussed with some regularity in <a href="https://bitcointalk.org/index.php?topic=133425.0" target="_blank">Bitcoin forums</a> since at least 2012, and there is clearly user demand for increased quantum protection.</p>
-<h2>Glossary</h2>
+<h2 id="Glossary">Glossary</h2>
 <p><strong>Quantum Key Recovery</strong></p>
 <p>The derivation of private keys from public keys in elliptic curve cryptography (ECC), made possible by solving the discrete logarithm problem (DLP).</p>
 <p>Shor's algorithm, developed by Peter Shor in 1994, is a quantum algorithm that efficiently solves the discrete logarithm problem - potentially made possible by the future viability of cryptographically relevant quantum computers (CRQCs).</p>
@@ -320,17 +320,17 @@ control block = [size] [control byte] [Merkle path] (1 + 32*m bytes of data, plu
 <p><strong>Short Exposure Attacks</strong></p>
 <p>Attempts to derive private keys from public keys during the brief period when funds are unconfirmed in the mempool. These attacks cannot be prevented through wallet hygiene, as revealing a public key is necessary for spending.</p>
 <p>Protection against short exposure attacks may require post-quantum signature schemes; that said, executing these attacks requires faster CRQCs than those capable of executing long exposure attacks and are therefore viewed as lower-risk than long exposure attacks in the nearer term.</p>
-<p><strong>Script Tree Output Type</strong></p>
+<p id="script-tree-output-type"><strong>Script Tree Output Type</strong></p>
 <p>Script tree output types are a category of output type that support a script tree consisting of leaf scripts. Script tree output types support tapscript and would support any new script language added to bitcoin which is able to be used as a leaf script in a script tree. If Pay-to-Merkle-Root (P2MR) is activated, P2MR would be the second script tree output type in Bitcoin, the other being Pay-to-Taproot (P2TR).</p>
 <p><strong>Pay-to-Merkle-Root (P2MR)</strong></p>
 <p>A script tree output type, similar to Pay-to-Taproot (P2TR), but with the quantum-vulnerable key path spend removed.</p>
 <h2>Footnotes</h2>
 <ol>
-<li><a href="http://127.0.0.1:1111/360/#cite_ref_1">^</a> A Cryptographically Relevant Quantum Computer is an <em>object</em> which is only loosely defined by <em>characteristics</em> in quantum physics as of today. It could be understood in the context of this BIP and in Bitcoin that it's a <em>hardware-agnostic</em> computer supposed to have the architecture to keep <em>coherent</em> a sufficient number of logical qubits to be able to run Shor's algorithm in an efficient fashion.</li>
-<li><a href="http://127.0.0.1:1111/360/#cite_ref_2">^</a> Shor's algorithm is believed to need 10^8 operations to break a 256-bit elliptic curve public key.</li>
-<li><a href="http://127.0.0.1:1111/360/#cite_ref_3">^</a> Meaning, deriving private keys from public keys via Shor's algorithm</li>
-<li><a href="http://127.0.0.1:1111/360/#cite_ref_4">^</a> <code>OP_SUCCESSx</code> is a mechanism to upgrade tapscript</li>
-<li><a href="http://127.0.0.1:1111/360/#cite_ref_5">^</a> Why set the last bit of c[0] to one? Consider a faulty implementation that deserializes the <em>leaf version</em> as c[0] rather than c[0] &amp; 0xfe for both P2TR and P2MR. If they test against P2MR outputs and require that last bit is 1, this deserialization bug will cause an immediate error.</li>
+<li id="cite_note_1"><a href="#cite_ref_1">^</a> A Cryptographically Relevant Quantum Computer is an <em>object</em> which is only loosely defined by <em>characteristics</em> in quantum physics as of today. It could be understood in the context of this BIP and in Bitcoin that it's a <em>hardware-agnostic</em> computer supposed to have the architecture to keep <em>coherent</em> a sufficient number of logical qubits to be able to run Shor's algorithm in an efficient fashion.</li>
+<li id="cite_note_2"><a href="#cite_ref_2">^</a> Shor's algorithm is believed to need 10^8 operations to break a 256-bit elliptic curve public key.</li>
+<li id="cite_note_3"><a href="#cite_ref_3">^</a> Meaning, deriving private keys from public keys via Shor's algorithm</li>
+<li id="cite_note_4"><a href="#cite_ref_4">^</a> <code>OP_SUCCESSx</code> is a mechanism to upgrade tapscript</li>
+<li id="cite_note_5"><a href="#cite_ref_5">^</a> Why set the last bit of c[0] to one? Consider a faulty implementation that deserializes the <em>leaf version</em> as c[0] rather than c[0] &amp; 0xfe for both P2TR and P2MR. If they test against P2MR outputs and require that last bit is 1, this deserialization bug will cause an immediate error.</li>
 </ol>
 <h2>Changelog</h2>
 <p>To help implementers understand updates to this BIP, we keep a list of substantial changes.</p>
@@ -375,7 +375,7 @@ control block = [size] [control byte] [Merkle path] (1 + 32*m bytes of data, plu
         <div class="w-full flex flex-col items-center space-y-2 text-center">
             <div class="flex items-center space-x-2">
                 <p class="font-bold">Updated</p>
-                <p class="font-bold">2025-12-19</p>
+                <p class="font-bold">2026-12-11</p>
             </div>
             <p>See an issue with rendering or formatting? Submit an issue on <a href="https://github.com/nickmonad/bips.dev" target="_blank">GitHub</a></p>
             <p>Do you find this site useful? Please consider <a href="https://buy.tryspeed.com/plink_live_lyek4a2yW2Sn2wfA" target="_blank">donating</a> some sats to support ongoing development.</p>

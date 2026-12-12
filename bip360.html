@@ -97,14 +97,12 @@
             <pre><code>  BIP: 360
   Layer: Consensus (soft fork)
   Title: Pay-to-Merkle-Root (P2MR)
-  Author: Hunter Beast &lt;hunter@surmount.systems&gt;
-          Ethan Heilman &lt;ethan.r.heilman@gmail.com&gt;
-          Isabel Foxen Duke &lt;isabel.duke@gmail.com&gt;
-  Comments-Summary: No comments yet.
-  Comments-URI: https:&#x2F;&#x2F;github.com&#x2F;bitcoin&#x2F;bips&#x2F;wiki&#x2F;Comments:BIP-0360
+  Authors: Hunter Beast &lt;hunter@surmount.systems&gt;
+           Ethan Heilman &lt;ethan.r.heilman@gmail.com&gt;
+           Isabel Foxen Duke &lt;isabel.duke@gmail.com&gt;
   Status: Draft
-  Type: Standards Track
-  Created: 2024-12-18
+  Type: Specification
+  Assigned: 2024-12-18
   License: BSD-3-Clause
   Version: 0.13.0
   Requires: 340, 341, 342
@@ -338,34 +336,34 @@ control block = [size] [control byte] [Merkle path] (1 + 32*m bytes of data, plu
 <h2>Changelog</h2>
 <p>To help implementers understand updates to this BIP, we keep a list of substantial changes.</p>
 <ul>
-<li>2026-12-04 - Execute depth-zero leaf scripts; policy may discourage such paths.</li>
-<li>2026-07-24:
+<li><strong>0.13.0</strong>  (2026-12-04) - Execute depth-zero leaf scripts; policy may discourage such paths.</li>
+<li><strong>0.12.1</strong>  (2026-07-24):
 <ul>
 <li>Add Python example implementation for construction of BIP 360 outputs and control blocks.</li>
 <li>Remove Rust and JS example implementations, which were moved to <a href="https://github.com/jbride/libbitcoinpqc-bindings" target="_blank">https://github.com/jbride/libbitcoinpqc-bindings</a>.</li>
 <li>Test vector updates and fixes.</li>
 </ul>
 </li>
-<li>2026-06-18 - Make depth-zero script trees anyone-can-spend.</li>
-<li>2026-02-10 - Rename BIP from Pay-to-Tapscript-Hash (P2TSH) to Pay-to-Merkle-Root (P2MR)</li>
-<li>2026-02-06 - Rename tapscript-native output type to script tree output type.</li>
-<li>2026-01-23 - Fix bug in verification, minor review comments and adopt <a href="https://github.com/bitcoin/bips/blob/master/bip-0003.md" target="_blank">BIP 3</a> conventions.</li>
-<li>2026-01-21 - Terminology and clarity improvements, addressed feedback from reviews.</li>
-<li>2025-09-17 - Rewrote BIP for clarity and renamed from P2QRH to P2TSH</li>
-<li>2025-07-20 - Changed the Witness Version from 3 to 2.</li>
-<li>2025-07-07 - P2QRH is now a P2TR with the vulnerable key path spend removed. Number of PQ signature algorithms supported reduced from three to two. PQ signature algorithm support is now added via opcodes or leaf version.</li>
-<li>2025-03-18 - Correct inconsistencies in commitment and attestation structure. Switch from Merkle tree commitment to sorted vector hash commitment. Update descriptor format.</li>
-<li>2025-03-12 - Add verification times for each algorithm. 256 to 128 (NIST V to NIST I). Add key type bitmask. Clarify multisig semantics.</li>
-<li>2025-02-23 - More points of clarification from review. Update dead link.</li>
-<li>2025-01-20 - Remove SQIsign from consideration due to significant performance concerns. Refactor language from long range attack to long exposure so as to not be confused with the language around block re-org attacks.</li>
-<li>2024-12-18 - Assigned BIP number.</li>
-<li>2024-12-13 - Update to use Merkle tree for attestation commitment. Update LR &amp; SR quantum attack scenarios.</li>
-<li>2024-12-01 - Add details on attestation structure and parsing.</li>
-<li>2024-10-21 - Replace XMSS with CRYSTALS-Dilithium due to NIST approval and size constraints.</li>
-<li>2024-09-30 - Refactor the ECC vs PoW section. Swap quitness for attestation.</li>
-<li>2024-09-29 - Update section on PoW to include partial-preimage.</li>
-<li>2024-09-28 - Add Winternitz, XMSS signatures, and security assumption types to PQC table. Omit NIST Level I table. Add spend script specification. Add revealed public key scenario table.</li>
-<li>2024-09-27 - Initial draft proposal</li>
+<li><strong>0.12.0</strong>  (2026-06-18) - Make depth-zero script trees anyone-can-spend.</li>
+<li><strong>0.11.0</strong>  (2026-02-10) - Rename BIP from Pay-to-Tapscript-Hash (P2TSH) to Pay-to-Merkle-Root (P2MR)</li>
+<li><strong>0.10.3</strong>  (2026-02-06) - Rename tapscript-native output type to script tree output type.</li>
+<li><strong>0.10.2</strong>  (2026-01-23) - Fix bug in verification, minor review comments and adopt <a href="https://github.com/bitcoin/bips/blob/master/bip-0003.md" target="_blank">BIP 3</a> conventions.</li>
+<li><strong>0.10.1</strong>  (2026-01-21) - Terminology and clarity improvements, addressed feedback from reviews.</li>
+<li><strong>0.10.0</strong>  (2025-09-17) - Rewrote BIP for clarity and renamed from P2QRH to P2TSH</li>
+<li><strong>0.9.0</strong>  (2025-07-20) - Changed the Witness Version from 3 to 2.</li>
+<li><strong>0.8.0</strong> (2025-07-07) - P2QRH is now a P2TR with the vulnerable key path spend removed. Number of PQ signature algorithms supported reduced from three to two. PQ signature algorithm support is now added via opcodes or leaf version.</li>
+<li><strong>0.7.0</strong> (2025-03-18) - Correct inconsistencies in commitment and attestation structure. Switch from Merkle tree commitment to sorted vector hash commitment. Update descriptor format.</li>
+<li><strong>0.6.2</strong> (2025-03-12) - Add verification times for each algorithm. 256 to 128 (NIST V to NIST I). Add key type bitmask. Clarify multisig semantics.</li>
+<li><strong>0.6.1</strong> (2025-02-23) - More points of clarification from review. Update dead link.</li>
+<li><strong>0.6.0</strong> (2025-01-20) - Remove SQIsign from consideration due to significant performance concerns. Refactor language from long range attack to long exposure so as to not be confused with the language around block re-org attacks.</li>
+<li><strong>0.5.1</strong> (2024-12-18) - Assigned BIP number.</li>
+<li><strong>0.5.0</strong> (2024-12-13) - Update to use Merkle tree for attestation commitment. Update LR &amp; SR quantum attack scenarios.</li>
+<li><strong>0.4.0</strong> (2024-12-01) - Add details on attestation structure and parsing.</li>
+<li><strong>0.3.0</strong> (2024-10-21) - Replace XMSS with CRYSTALS-Dilithium due to NIST approval and size constraints.</li>
+<li><strong>0.2.2</strong> (2024-09-30) - Refactor the ECC vs PoW section. Swap quitness for attestation.</li>
+<li><strong>0.2.1</strong> (2024-09-29) - Update section on PoW to include partial-preimage.</li>
+<li><strong>0.2.0</strong> (2024-09-28) - Add Winternitz, XMSS signatures, and security assumption types to PQC table. Omit NIST Level I table. Add spend script specification. Add revealed public key scenario table.</li>
+<li><strong>0.1.0</strong> (2024-09-27) - Initial draft proposal</li>
 </ul>
 <h2>Acknowledgements</h2>
 <p>This document is inspired by <a href="https://github.com/bitcoin/bips/blob/master/bip-0341.mediawiki" target="_blank">BIP 341</a>, which introduced the design of the P2TR (Taproot) output type using Schnorr signatures.</p>

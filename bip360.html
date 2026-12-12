@@ -129,7 +129,7 @@
 <p>As a conservative first step in this effort, we propose Pay-to-Merkle-Root (P2MR), a script tree output that can be used in a quantum resistant manner.</p>
 <h3>Long Exposure vs Short Exposure Attacks</h3>
 <p>For clarity, this proposal specifically mitigates the risk of long exposure attacks on outputs that support tapscript and script trees. While some other Bitcoin output types, such as P2SH, are safe against long exposure attacks, taproot is not and taproot is the only currently activated output type that supports tapscript and script trees.</p>
-<p>A long exposure attack is an attack performed on exposed blockchain data, such as exposed public keys or the spend scripts of spent outputs. These are likely to be the earliest quantum attacks made possible on Bitcoin, because attackers will have ample time — as much time as vulnerable keys are exposed — to carry out quantum key recovery.</p>
+<p>A long exposure attack is an attack performed on exposed blockchain data, such as exposed public keys, or the scripts of spent outputs. These are likely to be the earliest quantum attacks made possible on Bitcoin, because attackers will have ample time — as much time as vulnerable keys are exposed — to carry out quantum key recovery.</p>
 <p>Short exposure attacks, however, require faster quantum computers, because they must occur within the relatively short time that a transaction is unconfirmed in the mempool.</p>
 <p>Bitcoin outputs are generally vulnerable to short exposure attacks, as most Bitcoin transactions require revealing the associated public key when spending. Full protection of outputs from short exposure attacks may require the use of post-quantum signature schemes.</p>
 <p>Since long exposure attacks on public keys are likely to be the first quantum-enabled threat to Bitcoin, we propose a script tree output that is resistant to long exposure attacks as a first step in hardening Bitcoin against the potential threat of quantum computers.</p>
@@ -169,7 +169,7 @@ ABCDE = tagged_hash(&quot;TapBranch&quot;, AB + CDE)
 <pre><code>initial stack element 0,
 ...,
 initial stack element N,
-tapleaf script,
+leaf script,
 control block = [control byte, 32*m byte Merkle path] # m is the depth of the script in the Merkle tree
 </code></pre>
 <p>The initial stack elements of P2MR follow the same rules as P2TR script path spends. That is, they place elements on the stack to be evaluated by the leaf script.</p>
@@ -261,7 +261,7 @@ control block = [control byte, 32*m byte Merkle path] # m is the depth of the sc
 <p>Signed <code>OP_CHECKSIG</code> P2MR witness for a depth-zero tree (103 bytes):</p>
 <pre><code>[count] (1 byte), # Number of elements in the witness
 [size] signature (1 + 64 bytes = 65 bytes),
-tapleaf script = [size] [OP_PUSHBYTES_32, 32-byte public key, OP_CHECKSIG] (1 + 1 + 32 + 1 bytes = 35 bytes),
+leaf script = [size] [OP_PUSHBYTES_32, 32-byte public key, OP_CHECKSIG] (1 + 1 + 32 + 1 bytes = 35 bytes),
 control block = [size] [control byte] [merkle path (empty)] (1 + 1 + 0 bytes = 2 bytes)
 </code></pre>
 <p>P2TR key path spend witness (66 bytes):</p>
@@ -273,7 +273,7 @@ control block = [size] [control byte] [merkle path (empty)] (1 + 1 + 0 bytes = 2
 <p>Signed <code>OP_CHECKSIG</code> P2MR witness <em>(103 + 32*m bytes for m &lt;= 7; 105 + 32*m bytes for m &gt;= 8)</em>:</p>
 <pre><code>[count] (1 byte), # Number of elements in the witness
 [size] signature (64 + 1 bytes = 65 bytes),
-tapleaf script = [size] [OP_PUSHBYTES_32, 32-byte public key, OP_CHECKSIG] (34 + 1 bytes = 35 bytes),
+leaf script = [size] [OP_PUSHBYTES_32, 32-byte public key, OP_CHECKSIG] (34 + 1 bytes = 35 bytes),
 control block = [size] [control byte] [Merkle path] (1 + 32*m bytes of data, plus 1 or 3 bytes for the CompactSize length)
 </code></pre>
 <h4>Comparison with P2TR script path spend</h4>
@@ -353,7 +353,7 @@ control block = [size] [control byte] [Merkle path] (1 + 32*m bytes of data, plu
 <li>2026-01-21 - Terminology and clarity improvements, addressed feedback from reviews.</li>
 <li>2025-09-17 - Rewrote BIP for clarity and renamed from P2QRH to P2TSH</li>
 <li>2025-07-20 - Changed the Witness Version from 3 to 2.</li>
-<li>2025-07-07 - P2QRH is now a P2TR with the vulnerable key path spend removed. Number of PQ signature algorithms supported reduced from three to two. PQ signature algorithm support is now added via opcodes or tapleaf version.</li>
+<li>2025-07-07 - P2QRH is now a P2TR with the vulnerable key path spend removed. Number of PQ signature algorithms supported reduced from three to two. PQ signature algorithm support is now added via opcodes or leaf version.</li>
 <li>2025-03-18 - Correct inconsistencies in commitment and attestation structure. Switch from Merkle tree commitment to sorted vector hash commitment. Update descriptor format.</li>
 <li>2025-03-12 - Add verification times for each algorithm. 256 to 128 (NIST V to NIST I). Add key type bitmask. Clarify multisig semantics.</li>
 <li>2025-02-23 - More points of clarification from review. Update dead link.</li>

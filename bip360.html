@@ -97,14 +97,12 @@
             <pre><code>  BIP: 360
   Layer: Consensus (soft fork)
   Title: Pay-to-Merkle-Root (P2MR)
-  Author: Hunter Beast &lt;hunter@surmount.systems&gt;
-          Ethan Heilman &lt;ethan.r.heilman@gmail.com&gt;
-          Isabel Foxen Duke &lt;isabel.duke@gmail.com&gt;
-  Comments-Summary: No comments yet.
-  Comments-URI: https:&#x2F;&#x2F;github.com&#x2F;bitcoin&#x2F;bips&#x2F;wiki&#x2F;Comments:BIP-0360
+  Authors: Hunter Beast &lt;hunter@surmount.systems&gt;
+           Ethan Heilman &lt;ethan.r.heilman@gmail.com&gt;
+           Isabel Foxen Duke &lt;isabel.duke@gmail.com&gt;
   Status: Draft
-  Type: Standards Track
-  Created: 2024-12-18
+  Type: Specification
+  Assigned: 2024-12-18
   License: BSD-3-Clause
   Version: 0.13.0
   Requires: 340, 341, 342
@@ -123,13 +121,13 @@
 <h3>Copyright</h3>
 <p>This document is licensed under the 3-clause BSD license.</p>
 <h3>Motivation</h3>
-<p>The primary threat to Bitcoin from Cryptographically Relevant Quantum Computers (CRQCs) is their potential to break the key cryptographic assumption which secures the digital signatures used in Bitcoin.<sup id="cite_ref_1"><a href="#cite_note_1">1</a></sup> More specifically, <a href="https://arxiv.org/pdf/quant-ph/0301141" target="_blank">Shor's algorithm</a> enables a CRQC to solve the Discrete Logarithm Problem (DLP) exponentially faster than classical methods.<sup id="cite_ref_2"><a href="#cite_note_2">2</a></sup> This allows the derivation of private keys from public keys - a process referred to here as quantum key recovery.<sup id="cite_ref_3"><a href="#cite_note_3">3</a></sup> While it is unclear when or if CRQCs will become viable in the future, we propose the addition of a quantum-resistant, <a href="#script-tree-output-type">script tree output type</a> for those interested in this level of protection</p>
-<p>While some may balk at the potential threat of quantum computers to Bitcoin given their limited functionality to date, some others - including governments, corporations and some existing and potential Bitcoin users - are concerned about their potential for advancement. The Commercial National Security Algorithm Suite (CNSA) 2.0, for instance, has mandated software and networking equipment to be upgraded to post-quantum schemes by 2030, with browsers and operating systems fully upgraded by 2033. Additionally, according to NIST IR 8547, Elliptic Curve Cryptography (ECC) is planned to be disallowed within the US federal government after 2035 (with an exception made for hybrid cryptography, or the use of ECC and post-quantum algorithms together). These kinds of mandates have triggered concern by some ECC users, including some Bitcoin users who prefer to be prepared out of an abundance of caution.</p>
+<p>The primary threat to Bitcoin from Cryptographically Relevant Quantum Computers (CRQCs) is their potential to break the key cryptographic assumption which secures the digital signatures used in Bitcoin.<sup id="cite_ref_1"><a href="#cite_note_1">1</a></sup> More specifically, <a href="https://arxiv.org/pdf/quant-ph/0301141" target="_blank">Shor's algorithm</a> enables a CRQC to solve the Discrete Logarithm Problem (DLP) exponentially faster than classical methods.<sup id="cite_ref_2"><a href="#cite_note_2">2</a></sup> This allows the derivation of private keys from public keys — a process referred to here as quantum key recovery.<sup id="cite_ref_3"><a href="#cite_note_3">3</a></sup> While it is unclear when or if CRQCs will become viable in the future, we propose the addition of a quantum-resistant, <a href="#script-tree-output-type">script tree output type</a> for those interested in this level of protection.</p>
+<p>While some may balk at the potential threat of quantum computers to Bitcoin given their limited functionality to date, some others — including governments, corporations and some existing and potential Bitcoin users — are concerned about their potential for advancement. The Commercial National Security Algorithm Suite (CNSA) 2.0, for instance, has mandated software and networking equipment to be upgraded to post-quantum schemes by 2030, with browsers and operating systems fully upgraded by 2033. Additionally, according to NIST IR 8547, Elliptic Curve Cryptography (ECC) is planned to be disallowed within the US federal government after 2035 (with an exception made for hybrid cryptography, or the use of ECC and post-quantum algorithms together). These kinds of mandates have triggered concern by some ECC users, including some Bitcoin users who prefer to be prepared out of an abundance of caution.</p>
 <p>In the most optimistic case, wherein quantum computers never pose a significant risk to ECC, we understand that the possibility of quantum advancement alone may be influencing adoption and broad confidence in the Bitcoin network. In other words, we believe users' fear of quantum computers may be worth addressing regardless of CRQC viability. Given these concerns, we think it's worth considering simple low risk changes that create options for using Bitcoin in a quantum-resistant way.</p>
 <p>As a conservative first step in this effort, we propose Pay-to-Merkle-Root (P2MR), a script tree output that can be used in a quantum resistant manner.</p>
 <h3>Long Exposure vs Short Exposure Attacks</h3>
 <p>For clarity, this proposal specifically mitigates the risk of long exposure attacks on outputs that support tapscript and script trees. While some other Bitcoin output types, such as P2SH, are safe against long exposure attacks, taproot is not and taproot is the only currently activated output type that supports tapscript and script trees.</p>
-<p>A long exposure attack is an attack performed on exposed blockchain data, such as exposed public keys or the spend scripts of spent outputs. These are likely to be the earliest quantum attacks made possible on Bitcoin, because attackers will have ample time - as much time as vulnerable keys are exposed - to carry out quantum key recovery.</p>
+<p>A long exposure attack is an attack performed on exposed blockchain data, such as exposed public keys, or the scripts of spent outputs. These are likely to be the earliest quantum attacks made possible on Bitcoin, because attackers will have ample time — as much time as vulnerable keys are exposed — to carry out quantum key recovery.</p>
 <p>Short exposure attacks, however, require faster quantum computers, because they must occur within the relatively short time that a transaction is unconfirmed in the mempool.</p>
 <p>Bitcoin outputs are generally vulnerable to short exposure attacks, as most Bitcoin transactions require revealing the associated public key when spending. Full protection of outputs from short exposure attacks may require the use of post-quantum signature schemes.</p>
 <p>Since long exposure attacks on public keys are likely to be the first quantum-enabled threat to Bitcoin, we propose a script tree output that is resistant to long exposure attacks as a first step in hardening Bitcoin against the potential threat of quantum computers.</p>
@@ -150,14 +148,14 @@
 <li>Reused outputs*</li>
 <li>Taproot outputs (starts with bc1p)</li>
 </ul>
-<p><nowiki>*</nowiki> Funds in P2PKH, P2SH, P2WPKH, P2WSH, and P2MR outputs can become vulnerable to long exposure quantum attacks anytime their script reveals a public key.</p>
+<p>* Funds in P2PKH, P2SH, P2WPKH, P2WSH, and P2MR outputs can become vulnerable to long exposure quantum attacks anytime their script reveals a public key.</p>
 <p>Note: Extended public keys, commonly known as "xpubs," and wallet descriptors also reveal quantum vulnerable public key information. For further clarification on quantum attack vectors, please refer to the <a href="#Glossary">Glossary of Terms</a>.</p>
 <h2>Design</h2>
 <p>Pay-to-Merkle-Root (P2MR) is a proposed new output type that commits to the root of a script tree. It operates with nearly the same functionality as P2TR (Pay-to-Taproot) outputs, but with the quantum vulnerable key path spend removed.</p>
 <p>In other words, P2MR outputs commit to the Merkle root of a script tree without committing to an internal key. The script(s) being committed to, however, may contain a key or key-hash.</p>
 <p>This output type is designed to offer users protection against long exposure quantum attacks as well as a practical output type with which post-quantum signatures may be used if such signatures are adopted in the future.</p>
 <p>Since P2MR outputs have no key path spend, they omit the Taproot internal key. Instead, a P2MR output includes the 32-byte Merkle root of the script tree as defined in <a href="https://github.com/bitcoin/bips/blob/master/bip-0341.mediawiki" target="_blank">BIP 341</a> (tagged "TapLeaf" for a single-leaf tree, or "TapBranch" for a multi-leaf tree, as shown below).</p>
-<img src="/images/merkletree.png" />
+<img src="/images/merkletree.png" alt="" />
 <span>Construction of P2MR script tree root, scriptPubkey, and Witness</span>
 <p>To construct a P2MR output, we follow the process outlined in <a href="https://github.com/bitcoin/bips/blob/master/bip-0341.mediawiki" target="_blank">BIP 341</a> to compute the Merkle root of the script tree (the tapleaf hash for a single leaf, or the final tapbranch hash for multiple leaves); however, instead of tweaking an internal key with that root (as is the case with P2TR outputs), P2MR outputs commit directly to the Merkle root.</p>
 <pre><code>D = tagged_hash(&quot;TapLeaf&quot;, bytes([leaf_version]) + ser_script(script))
@@ -169,11 +167,11 @@ ABCDE = tagged_hash(&quot;TapBranch&quot;, AB + CDE)
 <pre><code>initial stack element 0,
 ...,
 initial stack element N,
-tapleaf script,
+leaf script,
 control block = [control byte, 32*m byte Merkle path] # m is the depth of the script in the Merkle tree
 </code></pre>
 <p>The initial stack elements of P2MR follow the same rules as P2TR script path spends. That is, they place elements on the stack to be evaluated by the leaf script.</p>
-<p>The control block is a 1 + 32 * m byte array, where the first byte is the control byte and the next 32 * m bytes are the Merkle path to the leaf script. The control byte is the same as the control byte in a P2TR control block, including the 7 bits which are used to specify the leaf version. The parity bit of the control byte is always 1, since P2MR does not have a key path spend. Unlike P2TR, we omit the public key from the control block as it is not needed in P2MR. We maintain support for the optional annex in the witness (see Specification section below for more details).</p>
+<p>The control block is a <em>1 + 32 * m</em> byte array, where the first byte is the control byte and the next <em>32 * m</em> bytes are the Merkle path to the leaf script. The control byte is the same as the control byte in a P2TR control block, including the 7 bits which are used to specify the leaf version. The parity bit of the control byte is always 1, since P2MR does not have a key path spend. Unlike P2TR, we omit the public key from the control block as it is not needed in P2MR. We maintain support for the optional annex in the witness (see Specification section below for more details).</p>
 <h2>Rationale</h2>
 <p>Design of the P2MR output type is guided by the following intentions:</p>
 <ol>
@@ -200,7 +198,7 @@ control block = [control byte, 32*m byte Merkle path] # m is the depth of the sc
 <p>We define the Pay-to-Merkle-Root (P2MR) output structure as follows:</p>
 <p>A P2MR output is similar to a P2TR output (as defined in <a href="https://github.com/bitcoin/bips/blob/master/bip-0341.mediawiki" target="_blank">BIP 341</a>); however, unlike P2TR outputs, we disable the key path spend for the benefit of quantum resistance by omitting the internal key and the tap tweak step. A P2MR output is then a SegWit version 2 byte followed by the Merkle root of the script tree as the witness program.</p>
 <h3>Address Format</h3>
-<p>P2MR outputs use SegWit version 2, resulting in mainnet addresses that start with bc1z, following <a href="https://github.com/bitcoin/bips/blob/master/bip-0173.mediawiki" target="_blank">BIP 173</a> and <a href="https://github.com/bitcoin/bips/blob/master/bip-0350.mediawiki" target="_blank">BIP 350</a>. Bech32m encoding maps version 2 to the prefix <code>z</code>.</p>
+<p>P2MR outputs use SegWit version 2, resulting in mainnet addresses that start with <code>bc1z</code>, following <a href="https://github.com/bitcoin/bips/blob/master/bip-0173.mediawiki" target="_blank">BIP 173</a> and <a href="https://github.com/bitcoin/bips/blob/master/bip-0350.mediawiki" target="_blank">BIP 350</a>. Bech32m encoding maps version 2 to the prefix <code>z</code>.</p>
 <p>Example P2MR address:</p>
 <pre><code>bc1zzmv50jjgxxhww6ve4g5zpewrkjqhr06fyujpm20tuezdlxmfphcqfc80ve
 </code></pre>
@@ -220,10 +218,10 @@ control block = [control byte, 32*m byte Merkle path] # m is the depth of the sc
 <li>Let <em>q</em> be the 32-byte array containing the witness program (the second push in the scriptPubKey) which represents the Merkle root of the script tree.</li>
 <li>Fail if the witness stack does not have two or more elements.</li>
 <li>Fail if the witness stack has exactly two elements and the first byte of the last element is 0x50.</li>
-<li>If there are at least three witness elements, and the first byte of the last element is 0x50, this last element is called annex a and is removed from the witness stack. The annex (or the lack thereof) is always covered by the signature and contributes to transaction weight, but is otherwise ignored during P2MR validation.</li>
+<li>If there are at least three witness elements, and the first byte of the last element is 0x50, this last element is called <em>annex a</em> and is removed from the witness stack. The annex (or the lack thereof) is always covered by the signature and contributes to transaction weight, but is otherwise ignored during P2MR validation.</li>
 <li>There must be at least two witness elements left.
 <ul>
-<li>Call the second-to-last stack element <em>s</em>, the script (as defined in <a href="https://github.com/bitcoin/bips/blob/master/bip-0341.mediawiki" target="_blank">BIP 341</a>)</li>
+<li>Call the second-to-last stack element <em>s</em>, the script (as defined in <a href="https://github.com/bitcoin/bips/blob/master/bip-0341.mediawiki" target="_blank">BIP 341</a>).</li>
 <li>The last stack element is called the control block <em>c</em>, and must have length <em>1 + 32 * m</em>, for a value of <em>m</em> that is an integer between 0 and 128, inclusive. Fail if it does not have such a length.</li>
 <li>Let <em>v = c[0] &amp; 0xfe</em> be the <em>leaf version</em> (as defined in <a href="https://github.com/bitcoin/bips/blob/master/bip-0341.mediawiki" target="_blank">BIP 341</a>). To maintain <em>leaf version</em> encoding compatibility the last bit of c[0] is unused and must be 1.<sup id="cite_ref_5"><a href="#cite_note_5">5</a></sup></li>
 <li>Let <em>k<sub>0</sub> = hash<sub>TapLeaf</sub>(v || compact_size(size of s) || s)</em>; also call it the <em>tapleaf hash</em>.</li>
@@ -231,8 +229,11 @@ control block = [control byte, 32*m byte Merkle path] # m is the depth of the sc
 <ul>
 <li>Let <em>e<sub>j</sub> = c[1+32j:33+32j]</em>.</li>
 <li>Let <em>k<sub>j+1</sub></em> depend on whether <em>k<sub>j</sub> &lt; e<sub>j</sub></em> (lexicographically):
-*  If <em>k<sub>j</sub> &lt; e<sub>j</sub></em>: <em>k<sub>j+1</sub> = hash<sub>TapBranch</sub>(k<sub>j</sub> || e<sub>j</sub>)</em>.
-*  If <em>k<sub>j</sub> ≥ e<sub>j</sub></em>: <em>k<sub>j+1</sub> = hash<sub>TapBranch</sub>(e<sub>j</sub> || k<sub>j</sub>)</em>.</li>
+<ul>
+<li>If <em>k<sub>j</sub> &lt; e<sub>j</sub></em>: <em>k<sub>j+1</sub> = hash<sub>TapBranch</sub>(k<sub>j</sub> || e<sub>j</sub>)</em>.</li>
+<li>If <em>k<sub>j</sub> ≥ e<sub>j</sub></em>: <em>k<sub>j+1</sub> = hash<sub>TapBranch</sub>(e<sub>j</sub> || k<sub>j</sub>)</em>.</li>
+</ul>
+</li>
 </ul>
 </li>
 <li>Let <em>r = k<sub>m</sub></em>.</li>
@@ -258,7 +259,7 @@ control block = [control byte, 32*m byte Merkle path] # m is the depth of the sc
 <p>Signed <code>OP_CHECKSIG</code> P2MR witness for a depth-zero tree (103 bytes):</p>
 <pre><code>[count] (1 byte), # Number of elements in the witness
 [size] signature (1 + 64 bytes = 65 bytes),
-tapleaf script = [size] [OP_PUSHBYTES_32, 32-byte public key, OP_CHECKSIG] (1 + 1 + 32 + 1 bytes = 35 bytes),
+leaf script = [size] [OP_PUSHBYTES_32, 32-byte public key, OP_CHECKSIG] (1 + 1 + 32 + 1 bytes = 35 bytes),
 control block = [size] [control byte] [merkle path (empty)] (1 + 1 + 0 bytes = 2 bytes)
 </code></pre>
 <p>P2TR key path spend witness (66 bytes):</p>
@@ -270,7 +271,7 @@ control block = [size] [control byte] [merkle path (empty)] (1 + 1 + 0 bytes = 2
 <p>Signed <code>OP_CHECKSIG</code> P2MR witness <em>(103 + 32*m bytes for m &lt;= 7; 105 + 32*m bytes for m &gt;= 8)</em>:</p>
 <pre><code>[count] (1 byte), # Number of elements in the witness
 [size] signature (64 + 1 bytes = 65 bytes),
-tapleaf script = [size] [OP_PUSHBYTES_32, 32-byte public key, OP_CHECKSIG] (34 + 1 bytes = 35 bytes),
+leaf script = [size] [OP_PUSHBYTES_32, 32-byte public key, OP_CHECKSIG] (34 + 1 bytes = 35 bytes),
 control block = [size] [control byte] [Merkle path] (1 + 32*m bytes of data, plus 1 or 3 bytes for the CompactSize length)
 </code></pre>
 <h4>Comparison with P2TR script path spend</h4>
@@ -298,7 +299,7 @@ control block = [size] [control byte] [Merkle path] (1 + 32*m bytes of data, plu
 <p>Below we attempt to summarize some of the ideas discussed on the Bitcoin Development Mailing List that relate to P2MR.</p>
 <p>The idea of Taproot with key path spend removed has been discussed a number of times in the Bitcoin community.</p>
 <p>For instance, <a href="https://gnusha.org/pi/bitcoindev/CAD5xwhgzR8e5r1e4H-5EH2mSsE1V39dd06+TgYniFnXFSBqLxw@mail.gmail.com/" target="_blank">OP_CAT Makes Bitcoin Quantum Secure</a> notes that if we disable the key path spend in Taproot and activate OP_CAT <a href="https://github.com/bitcoin/bips/blob/master/bip-0347.mediawiki" target="_blank">BIP 347</a>, we could achieve quantum resistance by using Lamport signatures with OP_CAT.</p>
-<p>Lamport and WOTS (Winternitz One-Time Signatures) built from CAT are quantum resistant, but are one-time signatures - meaning, if you sign twice for the same public key, you risk leaking your private key, which is a significant security concern for everyday users.</p>
+<p>Lamport and WOTS (Winternitz One-Time Signatures) built from CAT are quantum resistant, but are one-time signatures — meaning, if you sign twice for the same public key, you risk leaking your private key, which is a significant security concern for everyday users.</p>
 <p>This would require major changes to wallet behavior and would represent a significant security downgrade. Common practices, such as RBF and CPFP, could risk revealing private keys if no stateless signature scheme is used.</p>
 <p><a href="https://groups.google.com/g/bitcoindev/c/8O857bRSVV8/m/rTrpeFjWDAAJ" target="_blank">Trivial QC signatures with clean upgrade path</a> and <a href="https://groups.google.com/g/bitcoindev/c/oQKezDOc4us/m/T1vSMkZNAAAJ" target="_blank">Re: P2QRH / BIP 360 Update</a> also discuss the possibility of Taproot with key path spend removed. The design of P2MR was partly inspired by these discussions.</p>
 <p>Commit-reveal schemes such as <a href="https://gnusha.org/pi/bitcoindev/1518710367.3550.111.camel@mmci.uni-saarland.de/" target="_blank">Re: Transition to post-quantum (2018)</a> and <a href="https://groups.google.com/g/bitcoindev/c/LpWOcXMcvk8/m/YEiH-kTHAwAJ" target="_blank">Post-Quantum commit / reveal Fawkescoin variant as a soft fork (2025)</a> have been proposed as a way to create cryptocurrencies without public key cryptography. The ideas in this paper were more recently expanded upon by Tadge Dryja in his "<a href="https://www.youtube.com/watch?v=4bzOwYPf1yo" target="_blank">Lifeboat</a>" proposal, which effectively quantum-proofs Bitcoin transactions through a similar pre-commitment scheme designed for Bitcoin.</p>
@@ -313,7 +314,7 @@ control block = [size] [control byte] [Merkle path] (1 + 32*m bytes of data, plu
 <h2 id="Glossary">Glossary</h2>
 <p><strong>Quantum Key Recovery</strong></p>
 <p>The derivation of private keys from public keys in elliptic curve cryptography (ECC), made possible by solving the discrete logarithm problem (DLP).</p>
-<p>Shor's algorithm, developed by Peter Shor in 1994, is a quantum algorithm that efficiently solves the discrete logarithm problem - potentially made possible by the future viability of cryptographically relevant quantum computers (CRQCs).</p>
+<p>Shor's algorithm, developed by Peter Shor in 1994, is a quantum algorithm that efficiently solves the discrete logarithm problem — potentially made possible by the future viability of cryptographically relevant quantum computers (CRQCs).</p>
 <p><strong>Long Exposure Attacks</strong></p>
 <p>Attempts to derive private keys from public keys that are exposed for an extended period of time; that is, longer than the window of time that a public key is generally exposed in the mempool while waiting to be confirmed.</p>
 <p>Long exposure attacks give attackers an unlimited amount of time to perform quantum key recovery, as long as funds remain in the output. Poor wallet hygiene (e.g. from address reuse) or use of outputs with exposed public keys (e.g. P2TR outputs) increases vulnerability to long exposure attacks.</p>
@@ -335,34 +336,34 @@ control block = [size] [control byte] [Merkle path] (1 + 32*m bytes of data, plu
 <h2>Changelog</h2>
 <p>To help implementers understand updates to this BIP, we keep a list of substantial changes.</p>
 <ul>
-<li>2026-12-04 - Execute depth-zero leaf scripts; policy may discourage such paths.</li>
-<li>2026-07-24:
+<li><strong>0.13.0</strong>  (2026-12-04) - Execute depth-zero leaf scripts; policy may discourage such paths.</li>
+<li><strong>0.12.1</strong>  (2026-07-24):
 <ul>
 <li>Add Python example implementation for construction of BIP 360 outputs and control blocks.</li>
 <li>Remove Rust and JS example implementations, which were moved to <a href="https://github.com/jbride/libbitcoinpqc-bindings" target="_blank">https://github.com/jbride/libbitcoinpqc-bindings</a>.</li>
 <li>Test vector updates and fixes.</li>
 </ul>
 </li>
-<li>2026-06-18 - Make depth-zero script trees anyone-can-spend.</li>
-<li>2026-02-10 - Rename BIP from Pay-to-Tapscript-Hash (P2TSH) to Pay-to-Merkle-Root (P2MR)</li>
-<li>2026-02-06 - Rename tapscript-native output type to script tree output type.</li>
-<li>2026-01-23 - Fix bug in verification, minor review comments and adopt <a href="https://github.com/bitcoin/bips/blob/master/bip-0003.md" target="_blank">BIP 3</a> conventions.</li>
-<li>2026-01-21 - Terminology and clarity improvements, addressed feedback from reviews.</li>
-<li>2025-09-17 - Rewrote BIP for clarity and renamed from P2QRH to P2TSH</li>
-<li>2025-07-20 - Changed the Witness Version from 3 to 2.</li>
-<li>2025-07-07 - P2QRH is now a P2TR with the vulnerable key path spend removed. Number of PQ signature algorithms supported reduced from three to two. PQ signature algorithm support is now added via opcodes or tapleaf version.</li>
-<li>2025-03-18 - Correct inconsistencies in commitment and attestation structure. Switch from Merkle tree commitment to sorted vector hash commitment. Update descriptor format.</li>
-<li>2025-03-12 - Add verification times for each algorithm. 256 to 128 (NIST V to NIST I). Add key type bitmask. Clarify multisig semantics.</li>
-<li>2025-02-23 - More points of clarification from review. Update dead link.</li>
-<li>2025-01-20 - Remove SQIsign from consideration due to significant performance concerns. Refactor language from long range attack to long exposure so as to not be confused with the language around block re-org attacks.</li>
-<li>2024-12-18 - Assigned BIP number.</li>
-<li>2024-12-13 - Update to use Merkle tree for attestation commitment. Update LR &amp; SR quantum attack scenarios.</li>
-<li>2024-12-01 - Add details on attestation structure and parsing.</li>
-<li>2024-10-21 - Replace XMSS with CRYSTALS-Dilithium due to NIST approval and size constraints.</li>
-<li>2024-09-30 - Refactor the ECC vs PoW section. Swap quitness for attestation.</li>
-<li>2024-09-29 - Update section on PoW to include partial-preimage.</li>
-<li>2024-09-28 - Add Winternitz, XMSS signatures, and security assumption types to PQC table. Omit NIST Level I table. Add spend script specification. Add revealed public key scenario table.</li>
-<li>2024-09-27 - Initial draft proposal</li>
+<li><strong>0.12.0</strong>  (2026-06-18) - Make depth-zero script trees anyone-can-spend.</li>
+<li><strong>0.11.0</strong>  (2026-02-10) - Rename BIP from Pay-to-Tapscript-Hash (P2TSH) to Pay-to-Merkle-Root (P2MR)</li>
+<li><strong>0.10.3</strong>  (2026-02-06) - Rename tapscript-native output type to script tree output type.</li>
+<li><strong>0.10.2</strong>  (2026-01-23) - Fix bug in verification, minor review comments and adopt <a href="https://github.com/bitcoin/bips/blob/master/bip-0003.md" target="_blank">BIP 3</a> conventions.</li>
+<li><strong>0.10.1</strong>  (2026-01-21) - Terminology and clarity improvements, addressed feedback from reviews.</li>
+<li><strong>0.10.0</strong>  (2025-09-17) - Rewrote BIP for clarity and renamed from P2QRH to P2TSH</li>
+<li><strong>0.9.0</strong>  (2025-07-20) - Changed the Witness Version from 3 to 2.</li>
+<li><strong>0.8.0</strong> (2025-07-07) - P2QRH is now a P2TR with the vulnerable key path spend removed. Number of PQ signature algorithms supported reduced from three to two. PQ signature algorithm support is now added via opcodes or leaf version.</li>
+<li><strong>0.7.0</strong> (2025-03-18) - Correct inconsistencies in commitment and attestation structure. Switch from Merkle tree commitment to sorted vector hash commitment. Update descriptor format.</li>
+<li><strong>0.6.2</strong> (2025-03-12) - Add verification times for each algorithm. 256 to 128 (NIST V to NIST I). Add key type bitmask. Clarify multisig semantics.</li>
+<li><strong>0.6.1</strong> (2025-02-23) - More points of clarification from review. Update dead link.</li>
+<li><strong>0.6.0</strong> (2025-01-20) - Remove SQIsign from consideration due to significant performance concerns. Refactor language from long range attack to long exposure so as to not be confused with the language around block re-org attacks.</li>
+<li><strong>0.5.1</strong> (2024-12-18) - Assigned BIP number.</li>
+<li><strong>0.5.0</strong> (2024-12-13) - Update to use Merkle tree for attestation commitment. Update LR &amp; SR quantum attack scenarios.</li>
+<li><strong>0.4.0</strong> (2024-12-01) - Add details on attestation structure and parsing.</li>
+<li><strong>0.3.0</strong> (2024-10-21) - Replace XMSS with CRYSTALS-Dilithium due to NIST approval and size constraints.</li>
+<li><strong>0.2.2</strong> (2024-09-30) - Refactor the ECC vs PoW section. Swap quitness for attestation.</li>
+<li><strong>0.2.1</strong> (2024-09-29) - Update section on PoW to include partial-preimage.</li>
+<li><strong>0.2.0</strong> (2024-09-28) - Add Winternitz, XMSS signatures, and security assumption types to PQC table. Omit NIST Level I table. Add spend script specification. Add revealed public key scenario table.</li>
+<li><strong>0.1.0</strong> (2024-09-27) - Initial draft proposal</li>
 </ul>
 <h2>Acknowledgements</h2>
 <p>This document is inspired by <a href="https://github.com/bitcoin/bips/blob/master/bip-0341.mediawiki" target="_blank">BIP 341</a>, which introduced the design of the P2TR (Taproot) output type using Schnorr signatures.</p>

@@ -1,35 +1,28 @@
 # bip360.org
 
-## build
+Static website for [BIP 360: Pay-to-Merkle-Root (P2MR)](https://github.com/bitcoin/bips/blob/master/bip-0360.mediawiki), served by GitHub Pages from this repository (see `CNAME`).
 
-In bips.dev, with submodule pointed to cryptoquick/bips, p2qrh branch:
+| File | Content |
+|---|---|
+| `index.html` | Home page |
+| `bip360.html` | The text of BIP 360 |
+| `media.html` | Media coverage |
+| `images/` | Images used by the pages |
+| `og/` | Link preview images |
+| `assets/` | Press kit |
 
-```sh
-git submodule update --recursive --init
-./scripts/bips.sh
-./scripts/static.sh
-./scripts/generate.sh
-./scripts/tailwind.sh
-cd web/
-zola serve
-```
-
-Visit:
-
-http://127.0.0.1:1111/360/
-
-Ctrl-U, Ctrl-A, Ctrl-C
-
-Paste in index.html.orig
-
-Apply changes.patch to index.html.orig output to index.html:
+## Preview
 
 ```sh
-patch bip360.html.orig -o bip360.html < changes.patch
+python3 -m http.server 8000
 ```
 
-If updates to the patch file are ever needed:
+Then visit http://127.0.0.1:8000/.
 
-```sh
-diff bip360.html.orig bip360.html > changes.patch
-```
+## Updating the BIP page
+
+`bip360.html` follows `bip-0360.mediawiki` in the master branch of [bitcoin/bips](https://github.com/bitcoin/bips). When the BIP changes there, edit `bip360.html` by hand to match it and update the date after "Updated" at the end of the page.
+
+## Link preview image
+
+The pages point `og:image` and `twitter:image` to `https://bip360.org/og/bip360-card-v1.png`. Some sites keep their own copy of a preview image, so to change the card, add it under a new name (for example `bip360-card-v2.png`) and update the tags in the three pages instead of replacing the file.

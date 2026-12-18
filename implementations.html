@@ -61,12 +61,12 @@
   <p class="sub">The folder <a href="https://github.com/bitcoin/bips/tree/master/bip-0360/ref-impl"><span class="mono">bip-0360/ref-impl</span></a> holds a Python implementation for constructing P2MR outputs and control blocks, and three files of test vectors. The table below links each file at the commit its counts describe; the <a href="https://github.com/bitcoin/bips/tree/master/bip-0360/ref-impl/common/tests/data">latest versions</a> are in master.</p>
   <div class="table-scroll" role="region" aria-labelledby="vectors-cap" tabindex="0">
    <table class="stack">
-    <caption id="vectors-cap">Test vector files in <span class="mono">bip-0360/ref-impl/common/tests/data/</span> at bitcoin/bips <span class="mono">01b72c1</span></caption>
+    <caption id="vectors-cap">Test vector files in <span class="mono">bip-0360/ref-impl/common/tests/data/</span> at bitcoin/bips <span class="mono">1520e17</span></caption>
     <thead><tr><th scope="col">File</th><th scope="col">What it covers</th><th scope="col" class="num">Vectors</th></tr></thead>
     <tbody>
-     <tr><th scope="row" data-label="File"><a href="https://github.com/bitcoin/bips/blob/01b72c1d9261c9c8fef2708387824180c217ee4f/bip-0360/ref-impl/common/tests/data/p2mr_construction.json"><span class="mono">p2mr_construction.json</span></a></th><td data-label="What it covers">Building outputs: from a script tree to Merkle root, scriptPubKey, <span class="mono">bc1z</span> address and control blocks. Includes two cases that must fail, such as using an internal key. Linked from the BIP.</td><td class="num" data-label="Vectors">10</td></tr>
-     <tr><th scope="row" data-label="File"><a href="https://github.com/bitcoin/bips/blob/01b72c1d9261c9c8fef2708387824180c217ee4f/bip-0360/ref-impl/common/tests/data/p2mr_spending.json"><span class="mono">p2mr_spending.json</span></a></th><td data-label="What it covers">Spending: transactions whose script path spends must validate, and spends that must fail, such as a tampered Merkle path, a control byte with its last bit at 0, or a tree deeper than 128.</td><td class="num" data-label="Vectors">12 valid inputs in 3 transactions · 11 invalid</td></tr>
-     <tr><th scope="row" data-label="File"><a href="https://github.com/bitcoin/bips/blob/01b72c1d9261c9c8fef2708387824180c217ee4f/bip-0360/ref-impl/common/tests/data/p2mr_pqc_construction.json"><span class="mono">p2mr_pqc_construction.json</span></a></th><td data-label="What it covers">Seven more construction scenarios, six of which use leaf scripts ending in opcode <span class="mono">0x7f</span>: <span class="mono">OP_SUCCESS127</span> in tapscript, labeled <span class="mono">OP_SUBSTR</span> in the file. One must fail. They test output construction only, not signatures.</td><td class="num" data-label="Vectors">7</td></tr>
+     <tr><th scope="row" data-label="File"><a href="https://github.com/bitcoin/bips/blob/1520e170e6a3754924acaf6402bfb400a0f51c7b/bip-0360/ref-impl/common/tests/data/p2mr_construction.json"><span class="mono">p2mr_construction.json</span></a></th><td data-label="What it covers">Building outputs: from a script tree to Merkle root, scriptPubKey, <span class="mono">bc1z</span> address and control blocks. Includes two cases that must fail, such as using an internal key. Linked from the BIP.</td><td class="num" data-label="Vectors">10</td></tr>
+     <tr><th scope="row" data-label="File"><a href="https://github.com/bitcoin/bips/blob/1520e170e6a3754924acaf6402bfb400a0f51c7b/bip-0360/ref-impl/common/tests/data/p2mr_spending.json"><span class="mono">p2mr_spending.json</span></a></th><td data-label="What it covers">Spending: transactions whose script path spends must validate, and spends that must fail, such as a tampered Merkle path, a control byte with its last bit at 0, or a tree deeper than 128.</td><td class="num" data-label="Vectors">12 valid inputs in 3 transactions · 11 invalid</td></tr>
+     <tr><th scope="row" data-label="File"><a href="https://github.com/bitcoin/bips/blob/1520e170e6a3754924acaf6402bfb400a0f51c7b/bip-0360/ref-impl/common/tests/data/p2mr_pqc_construction.json"><span class="mono">p2mr_pqc_construction.json</span></a></th><td data-label="What it covers">Seven more construction scenarios, six of which use leaf scripts ending in opcode <span class="mono">0x7f</span>: <span class="mono">OP_SUCCESS127</span> in tapscript, labeled <span class="mono">OP_SUBSTR</span> in the file. One must fail. They test output construction only, not signatures.</td><td class="num" data-label="Vectors">7</td></tr>
     </tbody>
    </table>
   </div>
@@ -148,7 +148,7 @@ python3 -m p2mr</pre>
    <div>
     <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span><b>BIP 360</b> <span class="full">Pay-to-Merkle-Root</span></a>
     <p>BIP 360 is a Draft proposal. It has not been activated on Bitcoin.</p>
-    <p>This site follows BIP 360 version 0.13.0, as of bitcoin/bips commit <a href="https://github.com/bitcoin/bips/blob/01b72c1d9261c9c8fef2708387824180c217ee4f/bip-0360.mediawiki"><span class="mono">01b72c1</span></a>.</p>
+    <p>This site follows BIP 360 version 0.13.0, as of bitcoin/bips commit <a href="https://github.com/bitcoin/bips/blob/1520e170e6a3754924acaf6402bfb400a0f51c7b/bip-0360.mediawiki"><span class="mono">1520e17</span></a>.</p>
    </div>
    <div>
     <h2>Explore</h2>
@@ -161,7 +161,7 @@ python3 -m p2mr</pre>
   </div>
   <div class="fine">
    <p>All content is owned and licensed by the respective author(s). This website makes no claim of ownership. The text of BIP 360 is licensed under BSD-3-Clause.</p>
-   <p>Page updated 2026-12-17</p>
+   <p>Page updated 2026-12-18</p>
   </div>
  </div>
 </footer>

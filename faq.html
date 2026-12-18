@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FAQ · BIP 360: Pay-to-Merkle-Root</title>
+<meta name="description" content="Honest answers about BIP 360: what P2MR protects against and what it does not, activation status, cost, privacy, and related proposals.">
+<link rel="canonical" href="https://bip360.org/faq.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"FAQPage","@id":"https://bip360.org/faq.html#faq","url":"https://bip360.org/faq.html","isPartOf":{"@id":"https://bip360.org/#website"},"inLanguage":"en","mainEntity":[{"@type":"Question","name":"What is P2MR?","acceptedAnswer":{"@type":"Answer","text":"Pay-to-Merkle-Root is a proposed new output type for Bitcoin. It works like a Taproot (P2TR) output with the key path spend removed: the output commits to the Merkle root of a script tree, without an internal key. The scripts in the tree may still contain a key or a key hash."}},{"@type":"Question","name":"Why could quantum computers threaten Bitcoin?","acceptedAnswer":{"@type":"Answer","text":"Bitcoin's signatures rely on elliptic curve cryptography. A large enough quantum computer, which the BIP calls a cryptographically relevant quantum computer (CRQC), could run Shor's algorithm to derive a private key from its public key, and so sign in its owner's place. The BIP calls this quantum key recovery. It is unclear when, or if, such computers will exist. The derivation of private keys from public keys in elliptic curve cryptography (ECC), made possible by solving the discrete logarithm problem (DLP)."}},{"@type":"Question","name":"Does P2MR make Bitcoin quantum resistant?","acceptedAnswer":{"@type":"Answer","text":"Not on its own. It protects against long-exposure attacks: attacks on public keys that stay visible for longer than it takes to confirm a spend. It does not protect against short-exposure attacks on a public key revealed in the mempool while a transaction waits to confirm. P2MR does not, by itself, protect against short exposure quantum attacks, but these attacks can be mitigated by future activation of post-quantum signatures. The BIP also notes that early quantum computers are unlikely to be fast enough for short-exposure attacks, which makes long-exposure protection the more time-critical step."}},{"@type":"Question","name":"Does BIP 360 add post-quantum signatures?","acceptedAnswer":{"@type":"Answer","text":"No. The authors intend to offer a separate proposal for post-quantum signatures after further research. P2MR is designed so that such signatures could be used in it if they are adopted in the future, for example through tapscript's OP_SUCCESSx upgrade path or a new leaf version. While this proposal does not include the introduction of post-quantum signature schemes, we think it's worth commenting on security considerations related to this possibility."}},{"@type":"Question","name":"Which coins are exposed to long-exposure attacks?","acceptedAnswer":{"@type":"Answer","text":"BIP 360 lists three kinds of outputs as fundamentally vulnerable: P2PK outputs, such as Satoshi's coins and those of CPU miners; reused outputs; and Taproot outputs, whose addresses start with bc1p. Its table also marks P2MS outputs as vulnerable. Funds in P2PKH, P2SH, P2WPKH, P2WSH and P2MR outputs can become vulnerable whenever their script reveals a public key. Extended public keys (xpubs) and wallet descriptors reveal public keys too."}},{"@type":"Question","name":"Are my coins protected today?","acceptedAnswer":{"@type":"Answer","text":"P2MR does not exist on Bitcoin today: BIP 360 is a Draft and has not been activated. If it were, protection would apply to coins held in P2MR outputs, and only while their public keys stay unexposed. Protection from long exposure quantum attacks does not depend on the activation of post-quantum signatures in Bitcoin, but requires that users do not expose their public keys to attackers via public key reuse or other unsafe practices. The BIP also notes that extended public keys (xpubs) and wallet descriptors reveal public keys."}},{"@type":"Question","name":"Does BIP 360 freeze, burn or move anyone's coins?","acceptedAnswer":{"@type":"Answer","text":"No. BIP 360 adds a new output type that users can choose. It does not change the rules for spending any existing type of output. Burning vulnerable coins, and other ways to slow a possible supply shock from their quantum recovery, are out of scope for BIP 360. See related proposals. While P2TR outputs (and the use of key path spend) will remain an option for folks wishing to use them, we aim to be clear about the tradeoffs of using P2MR outputs, which disable the key path spend for the benefit of quantum resistance."}},{"@type":"Question","name":"Is it activated? When will it be?","acceptedAnswer":{"@type":"Answer","text":"It is not activated, and there is no date. BIP 360 is a Draft, and the BIP does not define activation parameters. Under the BIP process, a Draft can move to Complete when its authors recommend it for adoption, and later to Deployed. See the status page. This BIP does not take a position on any specific quantum computing timeline, but rather proposes a flexible and unobtrusive option for users that wish to mitigate this risk according to their own estimate of the timeline."}},{"@type":"Question","name":"Can I use P2MR today?","acceptedAnswer":{"@type":"Answer","text":"Not on Bitcoin. Developers can study the reference implementation, run the test vectors and try the experimental implementations. Those are development branches and pull requests, not releases. See implementations. Do not send bitcoin to a bc1z address, including the example address shown on this site. P2MR is not activated, and nodes that do not recognize SegWit version 2 treat these outputs as anyone-can-spend."}},{"@type":"Question","name":"Is it a soft fork or a hard fork?","acceptedAnswer":{"@type":"Answer","text":"A soft fork. P2MR uses SegWit version 2. Nodes that do not recognize version 2 treat these outputs as anyone-can-spend, but generally will not relay or mine such transactions."}},{"@type":"Question","name":"What were P2QRH and P2TSH?","acceptedAnswer":{"@type":"Answer","text":"Earlier names of the same proposal, BIP 360 (also written BIP-360 or BIP360). It was called Pay to Quantum Resistant Hash (P2QRH) until version 0.10.0, which rewrote the BIP and renamed it Pay-to-Tapscript-Hash (P2TSH). Version 0.11.0 renamed it Pay-to-Merkle-Root (P2MR). The design changed along the way, so older articles and talks may describe features the current proposal does not have. See every version."}},{"@type":"Question","name":"Does it cost more than Taproot?","acceptedAnswer":{"@type":"Answer","text":"It depends on what you compare. Against a Taproot key path spend (66 bytes of witness), the BIP's one-signature example is 37 bytes larger at depth zero. Against a Taproot script path spend of the same leaf, a P2MR witness is 32 or 34 bytes smaller, because it leaves out the internal key. Both outputs have the same size. These are witness bytes, which count as one weight unit each (a quarter of a virtual byte), so in fees 37 witness bytes are 9.25 vbytes and 32 are 8 vbytes. See the size table."}},{"@type":"Question","name":"What about privacy?","acceptedAnswer":{"@type":"Answer","text":"A P2MR spend always reveals that a script tree is used, while a Taproot key path spend does not reveal whether script paths exist. When both are script path spends, the privacy is the same. Both reveal only the leaf being used, its depth and the hashes along its path, which is more private than P2SH."}},{"@type":"Question","name":"Why not just use P2WSH?","acceptedAnswer":{"@type":"Answer","text":"P2WSH already resists long-exposure attacks, but it does not support tapscript, and so it lacks the OP_SUCCESSx upgrade path that the BIP expects to be critical for adding post-quantum signature checks. P2MR is a script tree output type that supports tapscript."}},{"@type":"Question","name":"Why do P2MR addresses start with bc1z?","acceptedAnswer":{"@type":"Answer","text":"P2MR uses SegWit version 2, and bech32m writes version 2 as the character z, right after the bc1 prefix. See the address taken apart."}},{"@type":"Question","name":"How secure is the Merkle root commitment?","acceptedAnswer":{"@type":"Answer","text":"P2MR uses a 256-bit hash output: 128 bits of collision resistance and 256 bits of preimage resistance, the same level of security as P2WSH."}},{"@type":"Question","name":"Can a P2MR tree have a single leaf?","acceptedAnswer":{"@type":"Answer","text":"Yes. Version 0.12.0 made depth-zero trees anyone-can-spend, over concerns that their smaller witnesses could weaken Taproot's privacy incentives. Version 0.13.0 restores normal script execution for them. Wallet and relay policy may still discourage them, without changing consensus."}},{"@type":"Question","name":"How would a Taproot wallet move to P2MR?","acceptedAnswer":{"@type":"Answer","text":"If P2MR is activated, script trees can move over from Taproot: existing tapscript programs work in P2MR without modification. Wallets that only use Taproot's key path would switch to a simple OP_CHECKSIG leaf script. The similarity between these output types enables users to easily migrate script trees from P2TR outputs to P2MR outputs for protection against long exposure quantum attacks."}},{"@type":"Question","name":"I build a wallet or library. What should I know?","acceptedAnswer":{"@type":"Answer","text":"Start from the specification and the test vectors. BIP 350 asks wallets to accept every higher SegWit version as a recipient, so wallets that implement it fully should already be able to send to bc1z addresses; receiving P2MR outputs needs updated wallets. Protection depends on keeping public keys unexposed: avoid key reuse, and remember that xpubs and wallet descriptors reveal public keys too. Wallet policy may discourage creating depth-zero (single-leaf) trees. For moving script trees from Taproot, see above."}},{"@type":"Question","name":"I run a node. Do I need to do anything?","acceptedAnswer":{"@type":"Answer","text":"Not today. BIP 360 is a Draft, and the BIP does not define activation parameters. Nodes that do not recognize SegWit version 2 treat P2MR outputs as anyone-can-spend, but generally will not relay or mine such transactions. Users should ensure they are using updated wallets and nodes to receive P2MR outputs and validate transactions using P2MR outputs."}},{"@type":"Question","name":"How does it relate to BIP 361 and Hourglass?","acceptedAnswer":{"@type":"Answer","text":"They are separate proposals. BIP 361 (“Post Quantum Migration and Legacy Signature Sunset”) is a Draft by other authors. Hourglass was proposed separately by members of the BIP 360 team, to address a possible supply shock from quantum recovery of vulnerable coins, which BIP 360 leaves out of scope. Related proposals."}},{"@type":"Question","name":"What does “prepared not scared” mean?","acceptedAnswer":{"@type":"Answer","text":"In this proposal, we adopt a \"prepared not scared\" approach to the possible advancement of quantum computing and offer Bitcoin users an option for increased protection if they so choose."}}]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"BIP 360","item":"https://bip360.org/"},{"@type":"ListItem","position":2,"name":"FAQ","item":"https://bip360.org/faq.html"}]}]}</script>
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0E1014" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="assets/site.css">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BIP 360">
+<meta property="og:url" content="https://bip360.org/faq.html">
+<meta property="og:title" content="FAQ · BIP 360: Pay-to-Merkle-Root">
+<meta property="og:description" content="Honest answers about BIP 360: what P2MR protects against and what it does not, activation status, cost, privacy, and related proposals.">
+<meta property="og:image" content="https://bip360.org/og/bip360-card-v1.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="BIP 360, Pay-to-Merkle-Root, a proposed soft fork. Taproot, minus the key path. Resistant to long-exposure quantum attacks. A five-leaf script tree with the path from leaf D to the Merkle root highlighted and the internal key crossed out.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="FAQ · BIP 360: Pay-to-Merkle-Root">
+<meta name="twitter:description" content="Honest answers about BIP 360: what P2MR protects against and what it does not, activation status, cost, privacy, and related proposals.">
+<meta name="twitter:creator" content="@cryptoquick">
+<meta name="twitter:image" content="https://bip360.org/og/bip360-card-v1.png">
+<meta name="twitter:image:alt" content="BIP 360, Pay-to-Merkle-Root, a proposed soft fork. Taproot, minus the key path. Resistant to long-exposure quantum attacks. A five-leaf script tree with the path from leaf D to the Merkle root highlighted and the internal key crossed out.">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+ <div class="wrap">
+  <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span><b>BIP 360</b> <span class="full">Pay-to-Merkle-Root</span></a>
+  <nav class="nav" aria-label="Main"><ul><li><a href="how-it-works.html">How it works</a></li><li><a href="bip360.html">Specification</a></li><li><a href="implementations.html">Implementations</a></li><li><a href="status.html">Status</a></li><li><a href="media.html">Media</a></li><li><a href="faq.html" aria-current="page">FAQ</a></li><li><a class="btn-nav" href="contribute.html">Get involved</a></li></ul></nav>
+  <details class="menu"><summary>Menu</summary><nav aria-label="Main"><ul><li><a href="./">Overview</a></li><li><a href="how-it-works.html">How it works</a></li><li><a href="bip360.html">Specification</a></li><li><a href="implementations.html">Implementations</a></li><li><a href="status.html">Status</a></li><li><a href="media.html">Media</a></li><li><a href="faq.html" aria-current="page">FAQ</a></li><li><a href="contribute.html">Get involved</a></li></ul></nav></details>
+ </div>
+</header>
+<main id="main">
+<header class="hero page">
+ <div class="wrap">
+  <div>
+   <p class="eyebrow"><b>BIP 360</b> FAQ</p>
+   <h1>Questions and answers</h1>
+   <p class="lead">Short, honest answers, each tied to the text of BIP 360. Quotes are from the BIP; links go to the section they come from.</p>
+   <ul class="toc-chips" aria-label="Questions">
+    <li><a href="#what-is-p2mr">What is P2MR?</a></li>
+    <li><a href="#quantum-threat">The quantum threat</a></li>
+    <li><a href="#quantum-resistant">Quantum resistant?</a></li>
+    <li><a href="#pq-signatures">Post-quantum signatures?</a></li>
+    <li><a href="#vulnerable-outputs">Which coins are exposed?</a></li>
+    <li><a href="#my-coins">My coins today</a></li>
+    <li><a href="#existing-coins">Freeze or burn coins?</a></li>
+    <li><a href="#activation">Activation</a></li>
+    <li><a href="#use-today">Use it today?</a></li>
+    <li><a href="#soft-fork">Soft fork?</a></li>
+    <li><a href="#earlier-names">P2QRH, P2TSH</a></li>
+    <li><a href="#cost">Cost</a></li>
+    <li><a href="#privacy">Privacy</a></li>
+    <li><a href="#why-not-p2wsh">Why not P2WSH?</a></li>
+    <li><a href="#bc1z">Why bc1z?</a></li>
+    <li><a href="#hash-security">Hash security</a></li>
+    <li><a href="#single-leaf">Single-leaf trees</a></li>
+    <li><a href="#migrate">Moving from Taproot</a></li>
+    <li><a href="#wallets">Wallet developers</a></li>
+    <li><a href="#nodes">Node operators</a></li>
+    <li><a href="#related">BIP 361, Hourglass</a></li>
+    <li><a href="#prepared-not-scared">Prepared not scared</a></li>
+   </ul>
+  </div>
+ </div>
+</header>
+
+<div class="section tight">
+ <div class="wrap prose">
+
+  <p class="kicker faq-group"><span>The basics</span></p>
+
+  <div class="faq-item">
+   <h2 id="what-is-p2mr"><a href="#what-is-p2mr">What is P2MR?</a></h2>
+   <p>Pay-to-Merkle-Root is a proposed new output type for Bitcoin. It works like a Taproot (P2TR) output with the key path spend removed: the output commits to the Merkle root of a script tree, without an internal key. The scripts in the tree may still contain a key or a key hash.</p>
+   <p class="src">Source: <a href="bip360.html#abstract">Abstract</a>, <a href="bip360.html#design">Design</a></p>
+  </div>
+
+  <div class="faq-item">
+   <h2 id="quantum-threat"><a href="#quantum-threat">Why could quantum computers threaten Bitcoin?</a></h2>
+   <p>Bitcoin's signatures rely on elliptic curve cryptography. A large enough quantum computer, which the BIP calls a cryptographically relevant quantum computer (CRQC), could run Shor's algorithm to derive a private key from its public key, and so sign in its owner's place. The BIP calls this quantum key recovery. It is unclear when, or if, such computers will exist.</p>
+   <blockquote><p>The derivation of private keys from public keys in elliptic curve cryptography (ECC), made possible by solving the discrete logarithm problem (DLP).</p></blockquote>
+   <p class="src">Source: <a href="bip360.html#motivation">Motivation</a>, <a href="bip360.html#Glossary">Glossary</a> (Quantum Key Recovery)</p>
+  </div>
+
+  <div class="faq-item">
+   <h2 id="quantum-resistant"><a href="#quantum-resistant">Does P2MR make Bitcoin quantum resistant?</a></h2>
+   <p>Not on its own. It protects against <strong>long-exposure</strong> attacks: attacks on public keys that stay visible for longer than it takes to confirm a spend. It does not protect against <strong>short-exposure</strong> attacks on a public key revealed in the mempool while a transaction waits to confirm.</p>
+   <blockquote><p>P2MR does not, by itself, protect against short exposure quantum attacks, but these attacks can be mitigated by future activation of post-quantum signatures.</p></blockquote>
+   <p>The BIP also notes that early quantum computers are unlikely to be fast enough for short-exposure attacks, which makes long-exposure protection the more time-critical step.</p>
+   <p class="src">Source: <a href="bip360.html#abstract">Abstract</a>, <a href="bip360.html#security">Security</a>, <a href="bip360.html#Glossary">Glossary</a></p>
+  </div>
+
+  <div class="faq-item">
+   <h2 id="pq-signatures"><a href="#pq-signatures">Does BIP 360 add post-quantum signatures?</a></h2>
+   <p>No. The authors intend to offer a separate proposal for post-quantum signatures after further research. P2MR is designed so that such signatures could be used in it if they are adopted in the future, for example through tapscript's <span class="mono">OP_SUCCESSx</span> upgrade path or a new leaf version.</p>
+   <blockquote><p>While this proposal does not include the introduction of post-quantum signature schemes, we think it's worth commenting on security considerations related to this possibility.</p></blockquote>
+   <p class="src">Source: <a href="bip360.html#abstract">Abstract</a>, <a href="bip360.html#rationale">Rationale</a>, <a href="bip360.html#backward-compatibility">Backward Compatibility</a>, <a href="bip360.html#changelog">Changelog 0.8.0</a>, <a href="bip360.html#security-considerations-for-post-quantum-signature-schemes">Security Considerations for Post-Quantum Signature Schemes</a></p>
+  </div>
+
+  <div class="faq-item">
+   <h2 id="vulnerable-outputs"><a href="#vulnerable-outputs">Which coins are exposed to long-exposure attacks?</a></h2>
+   <p>BIP 360 lists three kinds of outputs as fundamentally vulnerable: P2PK outputs, such as Satoshi's coins and those of CPU miners; reused outputs; and Taproot outputs, whose addresses start with <span class="mono">bc1p</span>. Its table also marks P2MS outputs as vulnerable.</p>
+   <p>Funds in P2PKH, P2SH, P2WPKH, P2WSH and P2MR outputs can become vulnerable whenever their script reveals a public key. Extended public keys (xpubs) and wallet descriptors reveal public keys too.</p>
+   <p class="src">Source: <a href="bip360.html#long-exposure-vs-short-exposure-attacks">Long Exposure vs Short Exposure Attacks</a></p>
+  </div>
+
+  <div class="faq-item">
+   <h2 id="my-coins"><a href="#my-coins">Are my coins protected today?</a></h2>
+   <p>P2MR does not exist on Bitcoin today: BIP 360 is a Draft and has not been activated. If it were, protection would apply to coins held in P2MR outputs, and only while their public keys stay unexposed.</p>
+   <blockquote><p>Protection from long exposure quantum attacks does not depend on the activation of post-quantum signatures in Bitcoin, but requires that users do not expose their public keys to attackers via public key reuse or other unsafe practices.</p></blockquote>
+   <p>The BIP also notes that extended public keys (xpubs) and wallet descriptors reveal public keys.</p>
+   <p class="src">Source: <a href="bip360.html#long-exposure-vs-short-exposure-attacks">Long Exposure vs Short Exposure Attacks</a>, <a href="bip360.html#security">Security</a></p>
+  </div>
+
+  <div class="faq-item">
+   <h2 id="existing-coins"><a href="#existing-coins">Does BIP 360 freeze, burn or move anyone's coins?</a></h2>
+   <p>No. BIP 360 adds a new output type that users can choose. It does not change the rules for spending any existing type of output. Burning vulnerable coins, and other ways to slow a possible supply shock from their quantum recovery, are out of scope for BIP 360. <a href="#related">See related proposals</a>.</p>
+   <blockquote><p>While P2TR outputs (and the use of key path spend) will remain an option for folks wishing to use them, we aim to be clear about the tradeoffs of using P2MR outputs, which disable the key path spend for the benefit of quantum resistance.</p></blockquote>
+   <p class="src">Source: <a href="bip360.html#p2mr-trade-offs">P2MR Trade-Offs</a>, <a href="bip360.html#other-methods-of-addressing-quantum-vulnerabilities-for-cryptocurrencies">Other Methods of Addressing Quantum Vulnerabilities</a></p>
+  </div>
+
+  <p class="kicker faq-group"><span>Status and use</span></p>
+
+  <div class="faq-item">
+   <h2 id="activation"><a href="#activation">Is it activated? When will it be?</a></h2>
+   <p>It is not activated, and there is no date. BIP 360 is a Draft, and the BIP does not define activation parameters. Under the BIP process, a Draft can move to Complete when its authors recommend it for adoption, and later to Deployed. <a href="status.html">See the status page</a>.</p>
+   <blockquote><p>This BIP does not take a position on any specific quantum computing timeline, but rather proposes a flexible and unobtrusive option for users that wish to mitigate this risk according to their own estimate of the timeline.</p></blockquote>
+   <p class="src">Source: <a href="bip360.html">header</a>, <a href="bip360.html#conclusion">Conclusion</a>; BIP 3</p>
+  </div>
+
+  <div class="faq-item">
+   <h2 id="use-today"><a href="#use-today">Can I use P2MR today?</a></h2>
+   <p>Not on Bitcoin. Developers can study the reference implementation, run the test vectors and try the experimental implementations. Those are development branches and pull requests, not releases. <a href="implementations.html">See implementations</a>.</p>
+   <p><strong>Do not send bitcoin to a <span class="mono">bc1z</span> address</strong>, including the example address shown on this site. P2MR is not activated, and nodes that do not recognize SegWit version 2 treat these outputs as anyone-can-spend.</p>
+   <p class="src">Source: <a href="bip360.html">header</a> (Status: Draft); <a href="implementations.html">Implementations</a>; <a href="bip360.html#compatibility-with-bip-141">Compatibility with BIP 141</a></p>
+  </div>
+
+  <div class="faq-item">
+   <h2 id="soft-fork"><a href="#soft-fork">Is it a soft fork or a hard fork?</a></h2>
+   <p>A soft fork. P2MR uses SegWit version 2. Nodes that do not recognize version 2 treat these outputs as anyone-can-spend, but generally will not relay or mine such transactions.</p>
+   <p class="src">Source: <a href="bip360.html#abstract">Abstract</a>, <a href="bip360.html#compatibility-with-bip-141">Compatibility with BIP 141</a></p>
+  </div>
+
+  <div class="faq-item">
+   <h2 id="earlier-names"><a href="#earlier-names">What were P2QRH and P2TSH?</a></h2>
+   <p>Earlier names of the same proposal, BIP 360 (also written BIP-360 or BIP360). It was called Pay to Quantum Resistant Hash (P2QRH) until version 0.10.0, which rewrote the BIP and renamed it Pay-to-Tapscript-Hash (P2TSH). Version 0.11.0 renamed it Pay-to-Merkle-Root (P2MR). The design changed along the way, so older articles and talks may describe features the current proposal does not have. <a href="status.html#history">See every version</a>.</p>
+   <p class="src">Source: <a href="bip360.html#changelog">Changelog</a> 0.10.0, 0.11.0</p>
+  </div>
+
+  <p class="kicker faq-group"><span>Design and cost</span></p>
+
+  <div class="faq-item">
+   <h2 id="cost"><a href="#cost">Does it cost more than Taproot?</a></h2>
+   <p>It depends on what you compare. Against a Taproot key path spend (66 bytes of witness), the BIP's one-signature example is 37 bytes larger at depth zero. Against a Taproot script path spend of the same leaf, a P2MR witness is 32 or 34 bytes smaller, because it leaves out the internal key. Both outputs have the same size. These are witness bytes, which count as one weight unit each (a quarter of a virtual byte), so in fees 37 witness bytes are 9.25 vbytes and 32 are 8 vbytes. <a href="how-it-works.html#sizes">See the size table</a>.</p>
+   <p class="src">Source: <a href="bip360.html#transaction-size-and-fees">Transaction Size and Fees</a>; BIP 141 (weight)</p>
+  </div>
+
+  <div class="faq-item">
+   <h2 id="privacy"><a href="#privacy">What about privacy?</a></h2>
+   <p>A P2MR spend always reveals that a script tree is used, while a Taproot key path spend does not reveal whether script paths exist. When both are script path spends, the privacy is the same. Both reveal only the leaf being used, its depth and the hashes along its path, which is more private than P2SH.</p>
+   <p class="src">Source: <a href="bip360.html#p2mr-trade-offs">P2MR Trade-Offs</a></p>
+  </div>
+
+  <div class="faq-item">
+   <h2 id="why-not-p2wsh"><a href="#why-not-p2wsh">Why not just use P2WSH?</a></h2>
+   <p>P2WSH already resists long-exposure attacks, but it does not support tapscript, and so it lacks the <span class="mono">OP_SUCCESSx</span> upgrade path that the BIP expects to be critical for adding post-quantum signature checks. P2MR is a script tree output type that supports tapscript.</p>
+   <p class="src">Source: <a href="bip360.html#rationale">Rationale</a></p>
+  </div>
+
+  <div class="faq-item">
+   <h2 id="bc1z"><a href="#bc1z">Why do P2MR addresses start with <span class="mono">bc1z</span>?</a></h2>
+   <p>P2MR uses SegWit version 2, and bech32m writes version 2 as the character <span class="mono">z</span>, right after the <span class="mono">bc1</span> prefix. <a href="how-it-works.html#address">See the address taken apart</a>.</p>
+   <p class="src">Source: <a href="bip360.html#address-format">Address Format</a></p>
+  </div>
+
+  <div class="faq-item">
+   <h2 id="hash-security"><a href="#hash-security">How secure is the Merkle root commitment?</a></h2>
+   <p>P2MR uses a 256-bit hash output: 128 bits of collision resistance and 256 bits of preimage resistance, the same level of security as P2WSH.</p>
+   <p class="src">Source: <a href="bip360.html#security">Security</a></p>
+  </div>
+
+  <div class="faq-item">
+   <h2 id="single-leaf"><a href="#single-leaf">Can a P2MR tree have a single leaf?</a></h2>
+   <p>Yes. Version 0.12.0 made depth-zero trees anyone-can-spend, over concerns that their smaller witnesses could weaken Taproot's privacy incentives. Version 0.13.0 restores normal script execution for them. Wallet and relay policy may still discourage them, without changing consensus.</p>
+   <p class="src">Source: <a href="bip360.html#rationale">Rationale</a>, <a href="bip360.html#changelog">Changelog</a></p>
+  </div>
+
+  <p class="kicker faq-group"><span>Wallets and nodes</span></p>
+
+  <div class="faq-item">
+   <h2 id="migrate"><a href="#migrate">How would a Taproot wallet move to P2MR?</a></h2>
+   <p>If P2MR is activated, script trees can move over from Taproot: existing tapscript programs work in P2MR without modification. Wallets that only use Taproot's key path would switch to a simple <span class="mono">OP_CHECKSIG</span> leaf script.</p>
+   <blockquote><p>The similarity between these output types enables users to easily migrate script trees from P2TR outputs to P2MR outputs for protection against long exposure quantum attacks.</p></blockquote>
+   <p class="src">Source: <a href="bip360.html#security">Security</a>, <a href="bip360.html#backward-compatibility">Backward Compatibility</a></p>
+  </div>
+
+  <div class="faq-item">
+   <h2 id="wallets"><a href="#wallets">I build a wallet or library. What should I know?</a></h2>
+   <p>Start from the specification and the <a href="implementations.html#reference">test vectors</a>. BIP 350 asks wallets to accept every higher SegWit version as a recipient, so wallets that implement it fully should already be able to send to <span class="mono">bc1z</span> addresses; receiving P2MR outputs needs updated wallets. Protection depends on keeping public keys unexposed: avoid key reuse, and remember that xpubs and wallet descriptors reveal public keys too. Wallet policy may discourage creating depth-zero (single-leaf) trees. For moving script trees from Taproot, <a href="#migrate">see above</a>.</p>
+   <p class="src">Source: <a href="bip360.html#backward-compatibility">Backward Compatibility</a>, <a href="bip360.html#long-exposure-vs-short-exposure-attacks">Long Exposure vs Short Exposure Attacks</a>, <a href="bip360.html#rationale">Rationale</a>; BIP 350</p>
+  </div>
+
+  <div class="faq-item">
+   <h2 id="nodes"><a href="#nodes">I run a node. Do I need to do anything?</a></h2>
+   <p>Not today. BIP 360 is a Draft, and the BIP does not define activation parameters. Nodes that do not recognize SegWit version 2 treat P2MR outputs as anyone-can-spend, but generally will not relay or mine such transactions.</p>
+   <blockquote><p>Users should ensure they are using updated wallets and nodes to receive P2MR outputs and validate transactions using P2MR outputs.</p></blockquote>
+   <p class="src">Source: <a href="bip360.html">header</a> (Status: Draft), <a href="bip360.html#compatibility-with-bip-141">Compatibility with BIP 141</a>, <a href="bip360.html#backward-compatibility">Backward Compatibility</a></p>
+  </div>
+
+  <p class="kicker faq-group"><span>Context</span></p>
+
+  <div class="faq-item">
+   <h2 id="related"><a href="#related">How does it relate to BIP 361 and Hourglass?</a></h2>
+   <p>They are separate proposals. BIP 361 (“Post Quantum Migration and Legacy Signature Sunset”) is a Draft by other authors. Hourglass was proposed separately by members of the BIP 360 team, to address a possible supply shock from quantum recovery of vulnerable coins, which BIP 360 leaves out of scope. <a href="status.html#related">Related proposals</a>.</p>
+   <p class="src">Source: <a href="bip360.html#other-methods-of-addressing-quantum-vulnerabilities-for-cryptocurrencies">Other Methods of Addressing Quantum Vulnerabilities</a>; BIP 361 header</p>
+  </div>
+
+  <div class="faq-item">
+   <h2 id="prepared-not-scared"><a href="#prepared-not-scared">What does “prepared not scared” mean?</a></h2>
+   <blockquote><p>In this proposal, we adopt a "prepared not scared" approach to the possible advancement of quantum computing and offer Bitcoin users an option for increased protection if they so choose.</p></blockquote>
+   <p class="src">Source: <a href="bip360.html#conclusion">Conclusion</a></p>
+  </div>
+
+ </div>
+</div>
+<nav class="pager wrap" aria-label="Previous and next page"><a class="prev" rel="prev" href="media.html"><span>Previous</span>Media</a><a class="next" rel="next" href="contribute.html"><span>Next</span>Get involved</a></nav>
+</main>
+<footer class="site-footer">
+ <div class="wrap">
+  <div class="cols">
+   <div>
+    <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span><b>BIP 360</b> <span class="full">Pay-to-Merkle-Root</span></a>
+    <p>BIP 360 is a Draft proposal. It has not been activated on Bitcoin.</p>
+    <p>This site follows BIP 360 version 0.13.0, as of bitcoin/bips commit <a href="https://github.com/bitcoin/bips/blob/01b72c1d9261c9c8fef2708387824180c217ee4f/bip-0360.mediawiki"><span class="mono">01b72c1</span></a>.</p>
+   </div>
+   <div>
+    <h2>Explore</h2>
+    <ul><li><a href="./">Overview</a></li><li><a href="how-it-works.html">How it works</a></li><li><a href="bip360.html">Specification</a></li><li><a href="implementations.html">Implementations</a></li><li><a href="status.html">Status</a></li><li><a href="media.html">Media</a></li><li><a href="faq.html">FAQ</a></li><li><a href="contribute.html">Get involved</a></li></ul>
+   </div>
+   <div>
+    <h2>Source</h2>
+    <ul><li><a href="https://github.com/bitcoin/bips/blob/master/bip-0360.mediawiki">BIP 360 in bitcoin/bips</a></li><li><a href="https://github.com/cryptoquick/bip360.org/blob/main/faq.html">Edit this page on GitHub</a></li><li><a href="https://github.com/cryptoquick/bip360.org/issues">Report an issue</a></li><li><a href="https://github.com/cryptoquick/bip360.org">Source of this site</a></li></ul>
+   </div>
+  </div>
+  <div class="fine">
+   <p>All content is owned and licensed by the respective author(s). This website makes no claim of ownership. The text of BIP 360 is licensed under BSD-3-Clause.</p>
+   <p>Page updated 2026-12-17</p>
+  </div>
+ </div>
+</footer>
+</body>
+</html>

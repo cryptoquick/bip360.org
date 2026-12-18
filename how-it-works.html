@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How P2MR works · BIP 360</title>
+<meta name="description" content="How a Pay-to-Merkle-Root output is built, encoded as a bc1z address and spent, with witness sizes and the differences from Taproot, as specified in BIP 360.">
+<link rel="canonical" href="https://bip360.org/how-it-works.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","@id":"https://bip360.org/how-it-works.html#article","url":"https://bip360.org/how-it-works.html","mainEntityOfPage":"https://bip360.org/how-it-works.html","isPartOf":{"@id":"https://bip360.org/#website"},"headline":"From script tree to bc1z address to spend.","dateModified":"2026-12-17","inLanguage":"en","image":"https://bip360.org/og/bip360-card-v1.png","isBasedOn":"https://bip360.org/bip360.html"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"BIP 360","item":"https://bip360.org/"},{"@type":"ListItem","position":2,"name":"How it works","item":"https://bip360.org/how-it-works.html"}]}]}</script>
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0E1014" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="assets/site.css">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BIP 360">
+<meta property="og:url" content="https://bip360.org/how-it-works.html">
+<meta property="og:title" content="How P2MR works · BIP 360">
+<meta property="og:description" content="How a Pay-to-Merkle-Root output is built, encoded as a bc1z address and spent, with witness sizes and the differences from Taproot, as specified in BIP 360.">
+<meta property="og:image" content="https://bip360.org/og/bip360-card-v1.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="BIP 360, Pay-to-Merkle-Root, a proposed soft fork. Taproot, minus the key path. Resistant to long-exposure quantum attacks. A five-leaf script tree with the path from leaf D to the Merkle root highlighted and the internal key crossed out.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="How P2MR works · BIP 360">
+<meta name="twitter:description" content="How a Pay-to-Merkle-Root output is built, encoded as a bc1z address and spent, with witness sizes and the differences from Taproot, as specified in BIP 360.">
+<meta name="twitter:creator" content="@cryptoquick">
+<meta name="twitter:image" content="https://bip360.org/og/bip360-card-v1.png">
+<meta name="twitter:image:alt" content="BIP 360, Pay-to-Merkle-Root, a proposed soft fork. Taproot, minus the key path. Resistant to long-exposure quantum attacks. A five-leaf script tree with the path from leaf D to the Merkle root highlighted and the internal key crossed out.">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+ <div class="wrap">
+  <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span><b>BIP 360</b> <span class="full">Pay-to-Merkle-Root</span></a>
+  <nav class="nav" aria-label="Main"><ul><li><a href="how-it-works.html" aria-current="page">How it works</a></li><li><a href="bip360.html">Specification</a></li><li><a href="implementations.html">Implementations</a></li><li><a href="status.html">Status</a></li><li><a href="media.html">Media</a></li><li><a href="faq.html">FAQ</a></li><li><a class="btn-nav" href="contribute.html">Get involved</a></li></ul></nav>
+  <details class="menu"><summary>Menu</summary><nav aria-label="Main"><ul><li><a href="./">Overview</a></li><li><a href="how-it-works.html" aria-current="page">How it works</a></li><li><a href="bip360.html">Specification</a></li><li><a href="implementations.html">Implementations</a></li><li><a href="status.html">Status</a></li><li><a href="media.html">Media</a></li><li><a href="faq.html">FAQ</a></li><li><a href="contribute.html">Get involved</a></li></ul></nav></details>
+ </div>
+</header>
+<main id="main">
+<header class="hero page">
+ <div class="wrap">
+  <div>
+   <p class="eyebrow"><b>BIP 360</b> How it works</p>
+   <h1>From script tree to <span class="mono">bc1z</span> address to spend.</h1>
+   <p class="lead">How a Pay-to-Merkle-Root output is built, encoded and spent, and how it differs from Taproot. With no key path, the output holds no public key, which is why the BIP describes it as resistant to long-exposure quantum attacks. Everything here follows the text of BIP 360; the specification has the final word.</p>
+   <ul class="toc-chips" aria-label="On this page">
+    <li><a href="#tree">Build the tree</a></li>
+    <li><a href="#commit">Commit to the root</a></li>
+    <li><a href="#address">The address</a></li>
+    <li><a href="#spend">Spend a leaf</a></li>
+    <li><a href="#explore">Explore the tree</a></li>
+    <li><a href="#sizes">Sizes</a></li>
+    <li><a href="#tradeoffs">Trade-offs</a></li>
+    <li><a href="#compatibility">Compatibility</a></li>
+   </ul>
+  </div>
+ </div>
+</header>
+
+<section class="section" aria-labelledby="tree">
+ <div class="wrap">
+  <p class="kicker"><span>Step 1</span><span class="tex" aria-hidden="true">ABCDE = tagged_hash(&quot;TapBranch&quot;, AB + CDE)</span></p>
+  <h2 id="tree">Build the tree</h2>
+  <p class="sub">A P2MR output starts from a script tree computed exactly as in BIP 341: each leaf is hashed with the tag <span class="mono">TapLeaf</span>, and each pair of children with the tag <span class="mono">TapBranch</span>, after putting the two child hashes in lexicographic order. A tree with a single leaf has the tapleaf hash as its root.</p>
+<pre tabindex="0" role="region" aria-label="Code: the five-leaf example from BIP 360"><span class="c"># the five-leaf example from BIP 360; "C + D" is short for the two hashes in lexicographic order</span>
+D = tagged_hash("TapLeaf", bytes([leaf_version]) + ser_script(script))
+CD = tagged_hash("TapBranch", C + D)
+CDE = tagged_hash("TapBranch", CD + E)
+ABCDE = tagged_hash("TapBranch", AB + CDE)</pre>
+  <p class="note">At every branch, both when the tree is built and when a spend is checked, the two child hashes are put in lexicographic order before they are hashed together, as in BIP 341. So <span class="mono">CD</span> is <span class="mono">tagged_hash("TapBranch", min(C, D) + max(C, D))</span>.</p>
+  <figure class="figure">
+   <div class="paper"><a class="zoom" href="images/merkletree.png"><img src="images/merkletree.png" width="592" height="587" loading="lazy" decoding="async" alt="Diagram from BIP 360. Top: the P2MR witness, made of the initial stack elements, the leaf script, the control block and the optional annex. Middle: the P2MR scriptPubKey, OP_2 followed by the 32-byte Merkle root. Bottom: a script tree with leaves A to E, hashed up to the root."></a></div>
+   <figcaption>Construction of P2MR script tree root, scriptPubkey, and Witness. Figure from BIP 360.</figcaption>
+  </figure>
+ </div>
+</section>
+
+<section class="section" aria-labelledby="commit">
+ <div class="wrap">
+  <p class="kicker"><span>Step 2</span><span class="tex" aria-hidden="true">Q = P + int(t)G  →  OP_2 &lt;root&gt;</span></p>
+  <h2 id="commit">Commit to the root, not to a key</h2>
+  <p class="sub">A Taproot output holds a key <span class="mono">Q</span>: the internal key <span class="mono">P</span> tweaked with the Merkle root. P2MR omits the internal key and the tap tweak step. The output holds the Merkle root itself, under SegWit version 2.</p>
+  <figure class="anim morph">
+   <input type="checkbox" class="pause-toggle" id="pause-morph">
+   <div class="anim-bar"><label class="pause-label" for="pause-morph">Pause animation</label></div>
+   <div class="flow-wrap">
+   <svg class="anim-svg morph-svg morph-d" viewBox="0 0 640 460" role="img" aria-labelledby="morph-t">
+    <title id="morph-t">Animation, from Taproot to P2MR. A Taproot output holds OP_1 and a key Q, made by tweaking the internal key P with the Merkle root of the script tree. The internal key, the tweak and the key path then fade away, the output becomes OP_2 followed by the Merkle root, and the control block of a script path spend loses the 32-byte key P.</title>
+    <text class="sv-text a m-tr" x="24" y="34" font-size="15">P2TR · SegWit v1</text>
+    <text class="sv-text-hl a m-mr" x="24" y="34" font-size="15">P2MR · SegWit v2</text>
+    <text class="sv-text-faint" x="320" y="40" font-size="14" text-anchor="middle">output</text>
+    <rect class="sv-box-hl" x="210" y="50" width="220" height="46" rx="10"/>
+    <text class="sv-text-strong a m-tr" x="320" y="79" font-size="17" text-anchor="middle"><tspan class="sv-text-hl">OP_1</tspan> &lt;Q&gt;</text>
+    <text class="sv-text-strong a m-mr" x="320" y="79" font-size="17" text-anchor="middle"><tspan class="sv-text-hl">OP_2</tspan> &lt;root&gt;</text>
+
+    <g class="a m-key">
+     <path class="sv-line sv-dash" d="M210,73 H110 V330"/>
+     <text class="sv-text-faint" x="110" y="352" font-size="14" text-anchor="middle">key path spend</text>
+     <path class="sv-line" d="M170,214 V158 H240"/>
+     <circle class="sv-node-on" cx="170" cy="234" r="20"/>
+     <text class="sv-text-strong" x="170" y="240" font-size="16" text-anchor="middle">P</text>
+     <text class="sv-text-faint" x="170" y="280" font-size="14" text-anchor="middle">internal key</text>
+    </g>
+    <g class="a m-cross">
+     <path class="sv-path-hl" d="M156,220 L184,248 M184,220 L156,248" stroke-width="3"/>
+    </g>
+    <g class="a m-tr">
+     <path class="sv-line" d="M320,140 V96"/>
+     <path class="sv-line" d="M470,214 V158 H360"/>
+     <rect class="sv-node" x="240" y="140" width="120" height="36" rx="8"/>
+     <text class="sv-text" x="300" y="163" font-size="14" text-anchor="middle">Q = P + t·G</text>
+     <text class="sv-text-faint" x="300" y="196" font-size="14" text-anchor="middle">tap tweak</text>
+    </g>
+    <g class="a m-mr">
+     <path class="sv-path-hl glow" d="M470,214 V73 H430"/>
+    </g>
+    <path class="sv-spark a m-pulse" d="M470,214 V73 H430"/>
+
+    <path class="sv-line" d="M470,254 V270 M430,286 V276 Q430,270 436,270 H504 Q510,270 510,276 V286 M470,270 V286"/>
+    <rect class="sv-node" x="423" y="286" width="14" height="14" rx="3"/>
+    <rect class="sv-node" x="463" y="286" width="14" height="14" rx="3"/>
+    <rect class="sv-node" x="503" y="286" width="14" height="14" rx="3"/>
+    <text class="sv-text-faint" x="470" y="324" font-size="14" text-anchor="middle">script tree</text>
+    <rect class="sv-fill-hl glow" x="450" y="214" width="40" height="40" rx="6"/>
+    <text class="sv-text" x="502" y="239" font-size="14">Merkle root</text>
+
+    <text class="sv-text-faint" x="200" y="352" font-size="14">control block of a script path spend</text>
+    <rect class="sv-node-on" x="192" y="362" width="44" height="32" rx="4"/>
+    <text class="sv-text" x="214" y="383" font-size="14" text-anchor="middle">c[0]</text>
+    <g class="a m-shrink ph">
+     <rect class="sv-node" x="236" y="362" width="128" height="32" rx="4"/>
+     <text class="sv-text-faint" x="300" y="383" font-size="14" text-anchor="middle">P · 32 bytes</text>
+    </g>
+    <g class="a m-slide ph">
+     <rect class="sv-node-hl" x="364" y="362" width="224" height="32" rx="4"/>
+     <text class="sv-text-hl" x="476" y="383" font-size="14" text-anchor="middle">Merkle path · 32·m bytes</text>
+    </g>
+    <text class="sv-text a m-tr" x="200" y="424" font-size="15">33 + 32·m bytes</text>
+    <text class="sv-text-hl a m-mr" x="200" y="424" font-size="15">1 + 32·m bytes</text>
+   </svg>
+   <svg class="anim-svg morph-svg morph-m" viewBox="0 0 340 440" role="img" aria-labelledby="morph-tm">
+    <title id="morph-tm">Animation, from Taproot to P2MR. A Taproot output holds OP_1 and a key Q, made by tweaking the internal key P with the Merkle root. The internal key, the tweak and the key path then fade away, the output becomes OP_2 followed by the Merkle root, and the control block loses the 32-byte key P.</title>
+    <text class="sv-text a m-tr" x="14" y="28" font-size="16">P2TR · SegWit v1</text>
+    <text class="sv-text-hl a m-mr" x="14" y="28" font-size="16">P2MR · SegWit v2</text>
+    <rect class="sv-box-hl" x="70" y="44" width="200" height="44" rx="10"/>
+    <text class="sv-text-strong a m-tr" x="170" y="73" font-size="18" text-anchor="middle"><tspan class="sv-text-hl">OP_1</tspan> &lt;Q&gt;</text>
+    <text class="sv-text-strong a m-mr" x="170" y="73" font-size="18" text-anchor="middle"><tspan class="sv-text-hl">OP_2</tspan> &lt;root&gt;</text>
+    <g class="a m-key">
+     <path class="sv-line sv-dash" d="M70,66 H24 V290"/>
+     <text class="sv-text-faint" x="14" y="314" font-size="15">key path spend</text>
+     <path class="sv-line" d="M90,194 V144 H100"/>
+     <circle class="sv-node-on" cx="90" cy="214" r="20"/>
+     <text class="sv-text-strong" x="90" y="220" font-size="17" text-anchor="middle">P</text>
+     <text class="sv-text-faint" x="90" y="258" font-size="15" text-anchor="middle">internal key</text>
+    </g>
+    <g class="a m-cross"><path class="sv-path-hl" d="M76,200 L104,228 M104,200 L76,228" stroke-width="3"/></g>
+    <g class="a m-tr">
+     <path class="sv-line" d="M170,126 V88"/>
+     <path class="sv-line" d="M250,194 V144 H240"/>
+     <rect class="sv-node" x="100" y="126" width="140" height="36" rx="8"/>
+     <text class="sv-text" x="170" y="150" font-size="16" text-anchor="middle">Q = P + t·G</text>
+    </g>
+    <g class="a m-mr"><path class="sv-path-hl glow" d="M250,194 V88"/></g>
+    <path class="sv-spark a m-pulse" d="M250,194 V88"/>
+    <rect class="sv-fill-hl glow" x="230" y="194" width="40" height="40" rx="6"/>
+    <text class="sv-text" x="250" y="258" font-size="15" text-anchor="middle">Merkle root</text>
+    <text class="sv-text-faint" x="14" y="346" font-size="15">control block, script path</text>
+    <rect class="sv-node-on" x="14" y="356" width="40" height="34" rx="4"/>
+    <text class="sv-text" x="34" y="378" font-size="15" text-anchor="middle">c0</text>
+    <g class="a m-shrink ph">
+     <rect class="sv-node" x="54" y="356" width="128" height="34" rx="4"/>
+     <text class="sv-text-faint" x="118" y="378" font-size="15" text-anchor="middle">P · 32 B</text>
+    </g>
+    <g class="a m-slide ph">
+     <rect class="sv-node-hl" x="182" y="356" width="148" height="34" rx="4"/>
+     <text class="sv-text-hl" x="256" y="378" font-size="15" text-anchor="middle">path · 32·m B</text>
+    </g>
+    <text class="sv-text a m-tr" x="14" y="426" font-size="17">33 + 32·m bytes</text>
+    <text class="sv-text-hl a m-mr" x="14" y="426" font-size="17">1 + 32·m bytes</text>
+   </svg>
+   <div>
+    <ol class="legend legend-lg">
+     <li>A Taproot output holds <span class="mono">OP_1 &lt;Q&gt;</span>, where <span class="mono">Q = P + int(t)G</span> and <span class="mono">t</span> is the TapTweak hash of the internal key <span class="mono">P</span> and the Merkle root (BIP 341).</li>
+     <li>P2MR removes the key path spend, so the internal key and the tap tweak step are omitted.</li>
+     <li>The output becomes <span class="mono">OP_2 &lt;root&gt;</span>: SegWit version 2, with the Merkle root as the witness program.</li>
+     <li>The control block no longer carries the internal key: <span class="mono">1 + 32·m</span> bytes instead of <span class="mono">33 + 32·m</span>.</li>
+    </ol>
+   </div>
+   </div>
+  </figure>
+ </div>
+</section>
+
+<section class="section" aria-labelledby="address">
+ <div class="wrap">
+  <p class="kicker"><span>Step 3</span><span class="tex" aria-hidden="true">522016d947ca4831aee76999aa2820e5c3b48171bf4927241da9ebe644df9b690df0</span></p>
+  <h2 id="address">The address: <span class="mono">OP_2</span> + root → <span class="mono">bc1z…</span></h2>
+  <p class="sub">P2MR outputs use SegWit version 2, so mainnet addresses start with <span class="mono">bc1z</span>. They are encoded with bech32m (BIP 350), which maps version 2 to the character <span class="mono">z</span>. Below, the example address from BIP 360, taken apart. It is an example only: do not send bitcoin to it.</p>
+  <figure class="anim addr-build">
+   <input type="checkbox" class="pause-toggle" id="pause-addr">
+   <div class="anim-bar"><label class="pause-label" for="pause-addr">Pause animation</label></div>
+   <div class="ab">
+    <div class="ab-row">
+     <div class="ab-k">scriptPubKey</div>
+     <div class="ab-v"><span class="seg a q1">52<small>OP_2 · version 2</small></span><span class="seg">20<small>push 32 bytes</small></span><span class="seg a q2">16d947ca4831aee76999aa2820e5c3b48171bf4927241da9ebe644df9b690df0<small>Merkle root · 32 bytes</small></span></div>
+    </div>
+    <div class="ab-row">
+     <div class="ab-k">bech32m parts</div>
+     <div class="ab-v"><span class="seg a q3">bc<small>mainnet</small></span><span class="seg a q3">1<small>separator</small></span><span class="seg a q1">z<small>version 2</small></span><span class="seg a q2">zmv50jjgxxhw…fphcq<small>root, 5 bits per character</small></span><span class="seg a q4">fc80ve<small>checksum</small></span></div>
+    </div>
+    <div class="ab-row">
+     <div class="ab-k">Address</div>
+     <div class="ab-v ab-addr"><span class="seg a q5"><span class="a q3">bc1</span><span class="a q1">z</span><span class="a q2">zmv50jjgxxhww6ve4g5zpewrkjqhr06fyujpm20tuezdlxmfphcq</span><span class="a q4">fc80ve</span></span></div>
+    </div>
+   </div>
+   <figcaption>
+    <ol class="legend">
+     <li><span class="mono">OP_2</span> (byte <span class="mono">0x52</span>) is SegWit version 2, written as the character <span class="mono">z</span>.</li>
+     <li>The 32-byte Merkle root becomes 52 characters of 5 bits each (256 bits plus 4 zero padding bits).</li>
+     <li>The human-readable part <span class="mono">bc</span> (mainnet) and the separator <span class="mono">1</span> come first (BIP 173).</li>
+     <li>The last six characters are the bech32m checksum (BIP 350). A single mistyped character makes it fail.</li>
+    </ol>
+   </figcaption>
+  </figure>
+ </div>
+</section>
+
+<section class="section" aria-labelledby="spend">
+ <div class="wrap">
+  <p class="kicker"><span>Step 4</span><span class="tex" aria-hidden="true">v = c[0] &amp; 0xfe · annex 0x50 · 1 + 32·m</span></p>
+  <h2 id="spend">Spend a leaf</h2>
+  <p class="sub">There is no key path, so every spend is a script path spend. The witness carries the inputs for one leaf script, the script itself and a control block.</p>
+<pre tabindex="0" role="region" aria-label="Code: a P2MR input witness"><span class="c"># a P2MR input witness, as written in BIP 360</span>
+initial stack element 0,
+...,
+initial stack element N,
+leaf script,
+control block = [control byte, 32*m byte Merkle path] <span class="c"># m is the depth of the script in the Merkle tree</span></pre>
+  <div class="grid2">
+   <div class="card">
+    <h3>The control block</h3>
+    <p><span class="mono">1 + 32·m</span> bytes, with <span class="mono">m</span> between 0 and 128. The first byte is the control byte; the rest is the Merkle path.</p>
+    <p>The leaf version is <span class="mono">c[0] &amp; 0xfe</span>, as in Taproot. The last bit of <span class="mono">c[0]</span> is unused and must be 1, since there is no key path.</p>
+   </div>
+   <div class="card">
+    <h3>The annex</h3>
+    <p>As in Taproot, an optional annex is supported: with at least three witness elements, a last element starting with <span class="mono">0x50</span> is the annex. It is covered by the signature and counts towards transaction weight, and is otherwise ignored during validation.</p>
+   </div>
+  </div>
+  <h3 class="sub-h">How a node checks a spend</h3>
+  <ol class="legend">
+   <li>The output must be a native SegWit version 2 output with a 32-byte witness program. The witness needs at least two elements. With exactly two, the last must not start with <span class="mono">0x50</span>; with three or more, a last element starting with <span class="mono">0x50</span> is the annex and is removed.</li>
+   <li>The second-to-last element is the script <span class="mono">s</span>; the last is the control block <span class="mono">c</span>, which must be <span class="mono">1 + 32·m</span> bytes long.</li>
+   <li>Hash the leaf: <span class="mono">k<sub>0</sub> = hash<sub>TapLeaf</sub>(v || compact_size(size of s) || s)</span>.</li>
+   <li>Walk up the path: for each 32-byte hash <span class="mono">e<sub>j</sub></span> in the control block, hash the pair in lexicographic order with <span class="mono">TapBranch</span>.</li>
+   <li>Compare the result <span class="mono">r</span> with the witness program <span class="mono">q</span>. If they differ, the spend fails.</li>
+   <li>Execute the script under the BIP 342 rules, with the remaining witness elements as the initial stack. A leaf version other than <span class="mono">0xc0</span> succeeds without execution, which keeps new leaf versions available for future soft forks.</li>
+  </ol>
+  <p class="note">This is a summary. The exact rules are in <a href="bip360.html#script-validation">Script Validation</a>.</p>
+ </div>
+</section>
+
+<section class="section" aria-labelledby="explore">
+ <div class="wrap">
+  <p class="kicker"><span>Try it</span><span class="tex" aria-hidden="true">AB · CD · CDE · ABCDE · m ∈ [0, 128]</span></p>
+  <h2 id="explore">Explore the tree</h2>
+  <p class="sub">Pick a leaf to spend. Its path to the root lights up, and the hashes it needs from the rest of the tree are outlined. Those hashes are the Merkle path in the control block.</p>
+  <div class="ex">
+   <div class="ex-tree">
+    <svg class="ex-svg" viewBox="760 180 400 360" role="img" aria-labelledby="ex-t">
+<title id="ex-t">The five-leaf script tree from BIP 360. The path of the chosen leaf to the root is lit, and the hashes its control block must carry are outlined.</title>
+<path class="ex-edge pa" d="M800,468 L800,434 Q800,428 806,428 L833,428 Q839,428 839,422"/>
+<path class="ex-edge pb" d="M878,468 L878,434 Q878,428 872,428 L845,428 Q839,428 839,422"/>
+<path class="ex-edge pa pb" d="M839,426 L839,388"/>
+<path class="ex-edge pc" d="M956,468 L956,434 Q956,428 962,428 L989,428 Q995,428 995,422"/>
+<path class="ex-edge pd" d="M1034,468 L1034,434 Q1034,428 1028,428 L1001,428 Q995,428 995,422"/>
+<path class="ex-edge pc pd" d="M995,426 L995,388"/>
+<path class="ex-edge pe" d="M1112,468 L1112,399 Q1112,393 1106,393 L1059.5,393 Q1053.5,393 1053.5,387 L1053.5,347"/>
+<path class="ex-edge pc pd" d="M995,388 L995,359 Q995,353 1001,353 L1047.5,353 Q1053.5,353 1053.5,347"/>
+<path class="ex-edge pc pd pe" d="M1053.5,351 L1053.5,318"/>
+<path class="ex-edge pa pb" d="M839,388 L839,313 Q839,307 845,307 L940.25,307 Q946.25,307 946.25,301 L946.25,266"/>
+<path class="ex-edge pc pd pe" d="M1053.5,318 L1053.5,278 Q1053.5,272 1047.5,272 L952.25,272 Q946.25,272 946.25,266"/>
+<path class="ex-edge pa pb pc pd pe" d="M946.25,270 L946.25,226"/>
+<rect class="ex-node pa pb sc sd se" x="831.5" y="380.5" width="15" height="15" rx="3"/><text class="sv-text-faint" x="824" y="393" font-size="20" text-anchor="end">AB</text>
+<rect class="ex-node pc pd se" x="987.5" y="380.5" width="15" height="15" rx="3"/><text class="sv-text-faint" x="980" y="393" font-size="20" text-anchor="end">CD</text>
+<rect class="ex-node pc pd pe sa sb" x="1046" y="310.5" width="15" height="15" rx="3"/><text class="sv-text-faint" x="1068" y="324" font-size="20">CDE</text>
+<rect class="ex-leaf ca sb" x="786" y="454" width="28" height="28" rx="4"/><text class="ex-lt ca sb" x="800" y="512" font-size="20" text-anchor="middle">A</text>
+<rect class="ex-leaf cb sa" x="864" y="454" width="28" height="28" rx="4"/><text class="ex-lt cb sa" x="878" y="512" font-size="20" text-anchor="middle">B</text>
+<rect class="ex-leaf cc sd" x="942" y="454" width="28" height="28" rx="4"/><text class="ex-lt cc sd" x="956" y="512" font-size="20" text-anchor="middle">C</text>
+<rect class="ex-leaf cd sc" x="1020" y="454" width="28" height="28" rx="4"/><text class="ex-lt cd sc" x="1034" y="512" font-size="20" text-anchor="middle">D</text>
+<rect class="ex-leaf ce sc sd" x="1098" y="454" width="28" height="28" rx="4"/><text class="ex-lt ce sc sd" x="1112" y="512" font-size="20" text-anchor="middle">E</text>
+<rect class="sv-fill-hl glow" x="928.25" y="208" width="36" height="36" rx="4"/><text class="sv-text" x="976" y="233" font-size="20">Merkle root</text>
+</svg>
+    <ul class="ex-key" aria-hidden="true"><li class="k-leaf">Leaf being spent</li><li class="k-path">Path to the root</li><li class="k-sib">Hash carried in the control block</li></ul>
+   </div>
+   <div class="ex-side">
+    <fieldset class="ex-pick">
+     <legend>Leaf to spend</legend>
+     <input type="radio" class="lf" name="leaf" id="lf-a" value="A"><label for="lf-a">A</label><input type="radio" class="lf" name="leaf" id="lf-b" value="B"><label for="lf-b">B</label><input type="radio" class="lf" name="leaf" id="lf-c" value="C"><label for="lf-c">C</label><input type="radio" class="lf" name="leaf" id="lf-d" value="D" checked><label for="lf-d">D</label><input type="radio" class="lf" name="leaf" id="lf-e" value="E"><label for="lf-e">E</label>
+    </fieldset>
+    <dl class="ex-info info-a">
+     <div><dt>Leaf</dt><dd>A</dd></div>
+     <div><dt>Depth m</dt><dd>2</dd></div>
+     <div><dt>Merkle path</dt><dd>B, CDE <small>(2 × 32 bytes)</small></dd></div>
+     <div class="ex-cb"><dt>Control block</dt><dd><b>1 + 32·2 = 65 bytes</b><small>P2TR: 33 + 32·2 = 97 bytes</small></dd></div>
+    </dl>
+<dl class="ex-info info-b">
+     <div><dt>Leaf</dt><dd>B</dd></div>
+     <div><dt>Depth m</dt><dd>2</dd></div>
+     <div><dt>Merkle path</dt><dd>A, CDE <small>(2 × 32 bytes)</small></dd></div>
+     <div class="ex-cb"><dt>Control block</dt><dd><b>1 + 32·2 = 65 bytes</b><small>P2TR: 33 + 32·2 = 97 bytes</small></dd></div>
+    </dl>
+<dl class="ex-info info-c">
+     <div><dt>Leaf</dt><dd>C</dd></div>
+     <div><dt>Depth m</dt><dd>3</dd></div>
+     <div><dt>Merkle path</dt><dd>D, E, AB <small>(3 × 32 bytes)</small></dd></div>
+     <div class="ex-cb"><dt>Control block</dt><dd><b>1 + 32·3 = 97 bytes</b><small>P2TR: 33 + 32·3 = 129 bytes</small></dd></div>
+    </dl>
+<dl class="ex-info info-d">
+     <div><dt>Leaf</dt><dd>D</dd></div>
+     <div><dt>Depth m</dt><dd>3</dd></div>
+     <div><dt>Merkle path</dt><dd>C, E, AB <small>(3 × 32 bytes)</small></dd></div>
+     <div class="ex-cb"><dt>Control block</dt><dd><b>1 + 32·3 = 97 bytes</b><small>P2TR: 33 + 32·3 = 129 bytes</small></dd></div>
+    </dl>
+<dl class="ex-info info-e">
+     <div><dt>Leaf</dt><dd>E</dd></div>
+     <div><dt>Depth m</dt><dd>2</dd></div>
+     <div><dt>Merkle path</dt><dd>CD, AB <small>(2 × 32 bytes)</small></dd></div>
+     <div class="ex-cb"><dt>Control block</dt><dd><b>1 + 32·2 = 65 bytes</b><small>P2TR: 33 + 32·2 = 97 bytes</small></dd></div>
+    </dl>
+   </div>
+  </div>
+  <p class="note">The tree is the five-leaf example drawn in BIP 360: the root hashes <span class="mono">AB</span> with <span class="mono">CDE</span>, and <span class="mono">CDE</span> hashes <span class="mono">CD</span> with <span class="mono">E</span>. A, B and E sit at depth 2; C and D at depth 3.</p>
+ </div>
+</section>
+
+<section class="section" aria-labelledby="sizes">
+ <div class="wrap">
+  <p class="kicker"><span>Versus Taproot</span><span class="tex" aria-hidden="true">103 + 32·m (m ≤ 7) · 105 + 32·m (m ≥ 8) · 66</span></p>
+  <h2 id="sizes">Sizes</h2>
+  <p class="sub">P2MR and P2TR outputs have the same size. Witness sizes depend on the script and its arguments. BIP 360 compares a spend that needs one signature (<span class="mono">OP_CHECKSIG</span>) with the two ways of spending Taproot.</p>
+  <div class="grid3">
+   <div class="card"><p class="n">P2TR key path</p><h3>66 bytes</h3><p>One 64-byte Schnorr signature, plus counts and sizes.</p></div>
+   <div class="card"><p class="n">P2MR, depth 0</p><h3>103 bytes</h3><p>A 64-byte signature, the 34-byte leaf script and a 1-byte control block, each with a 1-byte length, plus a 1-byte element count. 37 bytes more than a key path spend.</p></div>
+   <div class="card"><p class="n">vs P2TR script path</p><h3>32 or 34 bytes smaller</h3><p>For the same leaf, depth and arguments: P2MR leaves out the 32-byte internal key.</p></div>
+  </div>
+  <div class="table-scroll" role="region" aria-labelledby="sizes-cap" tabindex="0">
+   <table>
+    <caption id="sizes-cap">Witness size of the signed <span class="mono">OP_CHECKSIG</span> example, in bytes, by tree depth <i>m</i>. Computed from the formulas in BIP 360.</caption>
+    <thead><tr><th scope="col">Depth m</th><th scope="col" class="num">P2MR</th><th scope="col" class="num">P2TR script path</th><th scope="col" class="num">P2MR vs script path</th><th scope="col" class="num">P2MR vs key path (66)</th></tr></thead>
+    <tbody>
+     <tr><th scope="row">0</th><td class="num">103</td><td class="num">135</td><td class="num hl">−32</td><td class="num">+37</td></tr>
+     <tr><th scope="row">1</th><td class="num">135</td><td class="num">167</td><td class="num hl">−32</td><td class="num">+69</td></tr>
+     <tr><th scope="row">7</th><td class="num">327</td><td class="num">361</td><td class="num hl">−34</td><td class="num">+261</td></tr>
+     <tr><th scope="row">8</th><td class="num">361</td><td class="num">393</td><td class="num hl">−32</td><td class="num">+295</td></tr>
+    </tbody>
+   </table>
+  </div>
+  <p class="note">P2MR: <span class="mono">103 + 32·m</span> bytes for <span class="mono">m ≤ 7</span> and <span class="mono">105 + 32·m</span> for <span class="mono">m ≥ 8</span>, when the control block's length prefix grows from one byte to three. At <span class="mono">m = 7</span> only the P2TR control block (257 bytes) crosses that 252-byte threshold, hence 34. A depth-zero <span class="mono">OP_TRUE</span> leaf with an empty initial stack has a 5-byte witness. Witness bytes count a quarter of a vbyte each in fees.</p>
+ </div>
+</section>
+
+<section class="section" aria-labelledby="tradeoffs">
+ <div class="wrap">
+  <p class="kicker"><span>Versus Taproot</span><span class="tex" aria-hidden="true">0.12.0 2026-06-18 → 0.13.0 2026-12-04</span></p>
+  <h2 id="tradeoffs">Trade-offs</h2>
+  <div class="grid3">
+   <div class="card"><h3>Privacy</h3><p>Every P2MR spend reveals that a script tree is used. A P2TR key path spend does not reveal whether script paths exist. Script path against script path, the privacy is the same, and unused leaves stay hidden in both.</p></div>
+   <div class="card"><h3>Single-leaf trees</h3><p>Version 0.12.0 made depth-zero trees anyone-can-spend, over concerns about Taproot's privacy incentives. Version 0.13.0 restores normal script execution for them. Wallet and relay policy may still discourage them.</p></div>
+   <div class="card"><h3>Performance</h3><p>Checking a P2MR spend is a strict subset of the work of a P2TR script path spend, so it is slightly cheaper.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="section" aria-labelledby="compatibility">
+ <div class="wrap">
+  <p class="kicker"><span>Adoption</span><span class="tex" aria-hidden="true">SegWit v2 · BIP 141 · BIP 350 · 128-bit collision · 256-bit preimage</span></p>
+  <h2 id="compatibility">Compatibility</h2>
+  <div class="grid2">
+   <div class="card"><h3>A soft fork</h3><p>Nodes that do not recognize SegWit version 2 treat these outputs as anyone-can-spend, but generally will not relay or mine such transactions. Users should run updated wallets and nodes to receive P2MR outputs and validate them.</p></div>
+   <div class="card"><h3>Wallets and scripts</h3><p>BIP 350 asks wallets to accept every higher SegWit version as a recipient, so wallets that implement it fully should already be able to send to <span class="mono">bc1z</span> addresses. Existing tapscript programs work in P2MR without modification, and new leaf versions remain possible.</p></div>
+   <div class="card"><h3>Hash security</h3><p>The 256-bit Merkle root gives 128 bits of collision resistance and 256 bits of preimage resistance, the same level as P2WSH.</p></div>
+   <div class="card"><h3>Moving from Taproot</h3><p>The two output types are so similar that users can easily migrate script trees from P2TR to P2MR. Wallets that only use the key path would move to a simple <span class="mono">OP_CHECKSIG</span> leaf script.</p></div>
+  </div>
+  <p class="links-row"><a href="faq.html">Still have questions? Read the FAQ</a></p>
+ </div>
+</section>
+<nav class="pager wrap" aria-label="Previous and next page"><a class="prev" rel="prev" href="./"><span>Previous</span>Overview</a><a class="next" rel="next" href="bip360.html"><span>Next</span>Specification</a></nav>
+</main>
+<footer class="site-footer">
+ <div class="wrap">
+  <div class="cols">
+   <div>
+    <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span><b>BIP 360</b> <span class="full">Pay-to-Merkle-Root</span></a>
+    <p>BIP 360 is a Draft proposal. It has not been activated on Bitcoin.</p>
+    <p>This site follows BIP 360 version 0.13.0, as of bitcoin/bips commit <a href="https://github.com/bitcoin/bips/blob/01b72c1d9261c9c8fef2708387824180c217ee4f/bip-0360.mediawiki"><span class="mono">01b72c1</span></a>.</p>
+   </div>
+   <div>
+    <h2>Explore</h2>
+    <ul><li><a href="./">Overview</a></li><li><a href="how-it-works.html">How it works</a></li><li><a href="bip360.html">Specification</a></li><li><a href="implementations.html">Implementations</a></li><li><a href="status.html">Status</a></li><li><a href="media.html">Media</a></li><li><a href="faq.html">FAQ</a></li><li><a href="contribute.html">Get involved</a></li></ul>
+   </div>
+   <div>
+    <h2>Source</h2>
+    <ul><li><a href="https://github.com/bitcoin/bips/blob/master/bip-0360.mediawiki">BIP 360 in bitcoin/bips</a></li><li><a href="https://github.com/cryptoquick/bip360.org/blob/main/how-it-works.html">Edit this page on GitHub</a></li><li><a href="https://github.com/cryptoquick/bip360.org/issues">Report an issue</a></li><li><a href="https://github.com/cryptoquick/bip360.org">Source of this site</a></li></ul>
+   </div>
+  </div>
+  <div class="fine">
+   <p>All content is owned and licensed by the respective author(s). This website makes no claim of ownership. The text of BIP 360 is licensed under BSD-3-Clause.</p>
+   <p>Page updated 2026-12-17</p>
+  </div>
+ </div>
+</footer>
+</body>
+</html>

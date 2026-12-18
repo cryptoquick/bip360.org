@@ -8,7 +8,7 @@
 <title>BIP 360 specification: Pay-to-Merkle-Root (P2MR)</title>
 <meta name="description" content="The full text of BIP 360, Pay-to-Merkle-Root (P2MR), version 0.13.0, as merged in the bitcoin/bips repository.">
 <link rel="canonical" href="https://bip360.org/bip360.html">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","@id":"https://bip360.org/bip360.html#article","url":"https://bip360.org/bip360.html","mainEntityOfPage":"https://bip360.org/bip360.html","isPartOf":{"@id":"https://bip360.org/#website"},"headline":"BIP 360: Pay-to-Merkle-Root (P2MR)","author":[{"@id":"https://bip360.org/#hunter-beast"},{"@type":"Person","name":"Ethan Heilman"},{"@type":"Person","name":"Isabel Foxen Duke"}],"version":"0.13.0","dateModified":"2026-12-17","inLanguage":"en","image":"https://bip360.org/og/bip360-card-v1.png","license":"https://spdx.org/licenses/BSD-3-Clause.html","isBasedOn":"https://github.com/bitcoin/bips/blob/01b72c1d9261c9c8fef2708387824180c217ee4f/bip-0360.mediawiki"},{"@type":"Person","@id":"https://bip360.org/#hunter-beast","name":"Hunter Beast","sameAs":["https://github.com/cryptoquick","https://x.com/cryptoquick","https://cryptoquick.substack.com/"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"BIP 360","item":"https://bip360.org/"},{"@type":"ListItem","position":2,"name":"Specification","item":"https://bip360.org/bip360.html"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","@id":"https://bip360.org/bip360.html#article","url":"https://bip360.org/bip360.html","mainEntityOfPage":"https://bip360.org/bip360.html","isPartOf":{"@id":"https://bip360.org/#website"},"headline":"BIP 360: Pay-to-Merkle-Root (P2MR)","author":[{"@id":"https://bip360.org/#hunter-beast"},{"@type":"Person","name":"Ethan Heilman"},{"@type":"Person","name":"Isabel Foxen Duke"}],"version":"0.13.0","dateModified":"2026-12-18","inLanguage":"en","image":"https://bip360.org/og/bip360-card-v1.png","license":"https://spdx.org/licenses/BSD-3-Clause.html","isBasedOn":"https://github.com/bitcoin/bips/blob/1520e170e6a3754924acaf6402bfb400a0f51c7b/bip-0360.mediawiki"},{"@type":"Person","@id":"https://bip360.org/#hunter-beast","name":"Hunter Beast","sameAs":["https://github.com/cryptoquick","https://x.com/cryptoquick","https://cryptoquick.substack.com/"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"BIP 360","item":"https://bip360.org/"},{"@type":"ListItem","position":2,"name":"Specification","item":"https://bip360.org/bip360.html"}]}]}</script>
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#0E1014" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
@@ -56,7 +56,7 @@
     <div><dt>Layer</dt><dd>Consensus (soft fork)</dd></div>
     <div><dt>License</dt><dd>BSD-3-Clause</dd></div>
    </dl>
-   <p class="note">Rendered from <a href="https://github.com/bitcoin/bips/blob/01b72c1d9261c9c8fef2708387824180c217ee4f/bip-0360.mediawiki"><span class="mono">bip-0360.mediawiki</span> at bitcoin/bips <span class="mono">01b72c1</span></a>. The text below reproduces the BIP. It differs from the source in three small points: the Hourglass link points to its version 2, “BIP342” is written “BIP 342”, and an unclosed parenthesis in “Test Vectors and Reference Code” is dropped. <a href="https://github.com/bitcoin/bips/blob/master/bip-0360.mediawiki">View the latest version on GitHub</a>. Reference code, test vectors and implementations: <a href="implementations.html">Implementations</a>.</p>
+   <p class="note">Rendered from <a href="https://github.com/bitcoin/bips/blob/1520e170e6a3754924acaf6402bfb400a0f51c7b/bip-0360.mediawiki"><span class="mono">bip-0360.mediawiki</span> at bitcoin/bips <span class="mono">1520e17</span></a>. The text below reproduces the BIP. It differs from the source in three small points: the Hourglass link points to its version 2, “BIP342” is written “BIP 342”, and an unclosed parenthesis in “Test Vectors and Reference Code” is dropped. <a href="https://github.com/bitcoin/bips/blob/master/bip-0360.mediawiki">View the latest version on GitHub</a>. Reference code, test vectors and implementations: <a href="implementations.html">Implementations</a>.</p>
    <details class="spec-toc-m"><summary>Contents</summary><nav aria-label="Contents"><ol><li><a href="#introduction">Introduction</a></li><li><a href="#design">Design</a></li><li><a href="#rationale">Rationale</a></li><li><a href="#specification">Specification</a></li><li><a href="#performance-impact">Performance Impact</a></li><li><a href="#backward-compatibility">Backward Compatibility</a></li><li><a href="#security">Security</a></li><li><a href="#security-considerations-for-post-quantum-signature-schemes">Security Considerations for Post-Quantum Signature Schemes</a></li><li><a href="#test-vectors-and-reference-code">Test Vectors and Reference Code</a></li><li><a href="#related-work">Related Work</a></li><li><a href="#other-methods-of-addressing-quantum-vulnerabilities-for-cryptocurrencies">Other Methods of Addressing Quantum Vulnerabilities for Cryptocurrencies</a></li><li><a href="#conclusion">Conclusion</a></li><li><a href="#Glossary">Glossary</a></li><li><a href="#footnotes">Footnotes</a></li><li><a href="#changelog">Changelog</a></li><li><a href="#acknowledgements">Acknowledgements</a></li></ol></nav></details>
   </div>
  </div>
@@ -129,9 +129,9 @@
 <figcaption>Construction of P2MR script tree root, scriptPubkey, and Witness</figcaption></figure>
 <p>To construct a P2MR output, we follow the process outlined in <a href="https://github.com/bitcoin/bips/blob/master/bip-0341.mediawiki" target="_blank" rel="noopener">BIP 341</a> to compute the Merkle root of the script tree (the tapleaf hash for a single leaf, or the final tapbranch hash for multiple leaves); however, instead of tweaking an internal key with that root (as is the case with P2TR outputs), P2MR outputs commit directly to the Merkle root.</p>
 <pre tabindex="0" role="region" aria-label="Code: building the five-leaf example tree"><code>D = tagged_hash(&quot;TapLeaf&quot;, bytes([leaf_version]) + ser_script(script))
-CD = tagged_hash(&quot;TapBranch&quot;, C + D)
-CDE = tagged_hash(&quot;TapBranch&quot;, CD + E)
-ABCDE = tagged_hash(&quot;TapBranch&quot;, AB + CDE)
+CD = tagged_hash(&quot;TapBranch&quot;, min(C, D) + max(C, D)) # children are sorted lexicographically, as in BIP 341
+CDE = tagged_hash(&quot;TapBranch&quot;, min(CD, E) + max(CD, E))
+ABCDE = tagged_hash(&quot;TapBranch&quot;, min(AB, CDE) + max(AB, CDE))
 </code></pre>
 <p>A P2MR input witness provides the following:</p>
 <pre tabindex="0" role="region" aria-label="Code: the P2MR input witness"><code>initial stack element 0,
@@ -183,7 +183,7 @@ control block = [control byte, 32*m byte Merkle path] # m is the depth of the sc
 <li><code>&lt;hash&gt;</code> is the 32-byte Merkle root of the script tree.</li>
 </ul>
 <h3 id="script-validation">Script Validation</h3>
-<p>A P2MR output is a native SegWit output (see <a href="https://github.com/bitcoin/bips/blob/master/bip-0141.mediawiki" target="_blank" rel="noopener">BIP 141</a>) with version 2 and a 32-byte witness program. For the sake of comparison, we have — as much as possible — copied the language verbatim from the script validation section of <a href="https://github.com/bitcoin/bips/blob/master/bip-0341.mediawiki" target="_blank" rel="noopener">BIP 341</a>.</p>
+<p>A P2MR output is a native SegWit output (see <a href="https://github.com/bitcoin/bips/blob/master/bip-0141.mediawiki" target="_blank" rel="noopener">BIP 141</a>) with version 2 and a 32-byte witness program, that is, a 34-byte scriptPubKey <code>OP_2 OP_PUSHBYTES_32 &lt;hash&gt;</code>. The following rules only apply when such an output is being spent. Any other version 2 witness programs remain subject only to existing BIP 141 rules; this BIP imposes no additional spending conditions on them. For the sake of comparison, we have — as much as possible — copied the language verbatim from the script validation section of <a href="https://github.com/bitcoin/bips/blob/master/bip-0341.mediawiki" target="_blank" rel="noopener">BIP 341</a>.</p>
 <ul>
 <li>Let <em>q</em> be the 32-byte array containing the witness program (the second push in the scriptPubKey) which represents the Merkle root of the script tree.</li>
 <li>Fail if the witness stack does not have two or more elements.</li>
@@ -351,7 +351,7 @@ control block = [size] [control byte] [Merkle path] (1 + 32*m bytes of data, plu
    <div>
     <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span><b>BIP 360</b> <span class="full">Pay-to-Merkle-Root</span></a>
     <p>BIP 360 is a Draft proposal. It has not been activated on Bitcoin.</p>
-    <p>This site follows BIP 360 version 0.13.0, as of bitcoin/bips commit <a href="https://github.com/bitcoin/bips/blob/01b72c1d9261c9c8fef2708387824180c217ee4f/bip-0360.mediawiki"><span class="mono">01b72c1</span></a>.</p>
+    <p>This site follows BIP 360 version 0.13.0, as of bitcoin/bips commit <a href="https://github.com/bitcoin/bips/blob/1520e170e6a3754924acaf6402bfb400a0f51c7b/bip-0360.mediawiki"><span class="mono">1520e17</span></a>.</p>
    </div>
    <div>
     <h2>Explore</h2>
@@ -364,7 +364,7 @@ control block = [size] [control byte] [Merkle path] (1 + 32*m bytes of data, plu
   </div>
   <div class="fine">
    <p>All content is owned and licensed by the respective author(s). This website makes no claim of ownership. The text of BIP 360 is licensed under BSD-3-Clause.</p>
-   <p>Page updated 2026-12-17</p>
+   <p>Page updated 2026-12-18</p>
   </div>
  </div>
 </footer>

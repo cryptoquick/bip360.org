@@ -1,0 +1,4 @@
+User-agent: *
+Disallow:
+
+Sitemap: https://bip360.org/sitemap.xml

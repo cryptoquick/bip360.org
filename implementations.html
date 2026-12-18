@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Implementations &amp; test vectors · BIP 360</title>
+<meta name="description" content="Reference code, test vectors and experimental implementations of BIP 360 (P2MR), with their latest commits.">
+<link rel="canonical" href="https://bip360.org/implementations.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"BIP 360","item":"https://bip360.org/"},{"@type":"ListItem","position":2,"name":"Implementations","item":"https://bip360.org/implementations.html"}]}]}</script>
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0E1014" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="assets/site.css">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BIP 360">
+<meta property="og:url" content="https://bip360.org/implementations.html">
+<meta property="og:title" content="Implementations &amp; test vectors · BIP 360">
+<meta property="og:description" content="Reference code, test vectors and experimental implementations of BIP 360 (P2MR), with their latest commits.">
+<meta property="og:image" content="https://bip360.org/og/bip360-card-v1.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="BIP 360, Pay-to-Merkle-Root, a proposed soft fork. Taproot, minus the key path. Resistant to long-exposure quantum attacks. A five-leaf script tree with the path from leaf D to the Merkle root highlighted and the internal key crossed out.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Implementations &amp; test vectors · BIP 360">
+<meta name="twitter:description" content="Reference code, test vectors and experimental implementations of BIP 360 (P2MR), with their latest commits.">
+<meta name="twitter:creator" content="@cryptoquick">
+<meta name="twitter:image" content="https://bip360.org/og/bip360-card-v1.png">
+<meta name="twitter:image:alt" content="BIP 360, Pay-to-Merkle-Root, a proposed soft fork. Taproot, minus the key path. Resistant to long-exposure quantum attacks. A five-leaf script tree with the path from leaf D to the Merkle root highlighted and the internal key crossed out.">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+ <div class="wrap">
+  <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span><b>BIP 360</b> <span class="full">Pay-to-Merkle-Root</span></a>
+  <nav class="nav" aria-label="Main"><ul><li><a href="how-it-works.html">How it works</a></li><li><a href="bip360.html">Specification</a></li><li><a href="implementations.html" aria-current="page">Implementations</a></li><li><a href="status.html">Status</a></li><li><a href="media.html">Media</a></li><li><a href="faq.html">FAQ</a></li><li><a class="btn-nav" href="contribute.html">Get involved</a></li></ul></nav>
+  <details class="menu"><summary>Menu</summary><nav aria-label="Main"><ul><li><a href="./">Overview</a></li><li><a href="how-it-works.html">How it works</a></li><li><a href="bip360.html">Specification</a></li><li><a href="implementations.html" aria-current="page">Implementations</a></li><li><a href="status.html">Status</a></li><li><a href="media.html">Media</a></li><li><a href="faq.html">FAQ</a></li><li><a href="contribute.html">Get involved</a></li></ul></nav></details>
+ </div>
+</header>
+<main id="main">
+<header class="hero page">
+ <div class="wrap">
+  <div>
+   <p class="eyebrow"><b>BIP 360</b> Implementations &amp; tests</p>
+   <h1>Implementations &amp; test vectors</h1>
+   <p class="lead">Reference code and test vectors live next to the BIP in bitcoin/bips. Experimental implementations exist for review and testing. None of them is a release, and BIP 360 has not been activated on Bitcoin.</p>
+  </div>
+ </div>
+</header>
+
+<section class="section" aria-labelledby="reference">
+ <div class="wrap">
+  <p class="kicker"><span>In bitcoin/bips</span><span class="tex" aria-hidden="true">bip-0360/ref-impl/common/tests/data/p2mr_construction.json</span></p>
+  <h2 id="reference">Reference code and test vectors</h2>
+  <p class="sub">The folder <a href="https://github.com/bitcoin/bips/tree/master/bip-0360/ref-impl"><span class="mono">bip-0360/ref-impl</span></a> holds a Python implementation for constructing P2MR outputs and control blocks, and three files of test vectors. The table below links each file at the commit its counts describe; the <a href="https://github.com/bitcoin/bips/tree/master/bip-0360/ref-impl/common/tests/data">latest versions</a> are in master.</p>
+  <div class="table-scroll" role="region" aria-labelledby="vectors-cap" tabindex="0">
+   <table class="stack">
+    <caption id="vectors-cap">Test vector files in <span class="mono">bip-0360/ref-impl/common/tests/data/</span> at bitcoin/bips <span class="mono">01b72c1</span></caption>
+    <thead><tr><th scope="col">File</th><th scope="col">What it covers</th><th scope="col" class="num">Vectors</th></tr></thead>
+    <tbody>
+     <tr><th scope="row" data-label="File"><a href="https://github.com/bitcoin/bips/blob/01b72c1d9261c9c8fef2708387824180c217ee4f/bip-0360/ref-impl/common/tests/data/p2mr_construction.json"><span class="mono">p2mr_construction.json</span></a></th><td data-label="What it covers">Building outputs: from a script tree to Merkle root, scriptPubKey, <span class="mono">bc1z</span> address and control blocks. Includes two cases that must fail, such as using an internal key. Linked from the BIP.</td><td class="num" data-label="Vectors">10</td></tr>
+     <tr><th scope="row" data-label="File"><a href="https://github.com/bitcoin/bips/blob/01b72c1d9261c9c8fef2708387824180c217ee4f/bip-0360/ref-impl/common/tests/data/p2mr_spending.json"><span class="mono">p2mr_spending.json</span></a></th><td data-label="What it covers">Spending: transactions whose script path spends must validate, and spends that must fail, such as a tampered Merkle path, a control byte with its last bit at 0, or a tree deeper than 128.</td><td class="num" data-label="Vectors">12 valid inputs in 3 transactions · 11 invalid</td></tr>
+     <tr><th scope="row" data-label="File"><a href="https://github.com/bitcoin/bips/blob/01b72c1d9261c9c8fef2708387824180c217ee4f/bip-0360/ref-impl/common/tests/data/p2mr_pqc_construction.json"><span class="mono">p2mr_pqc_construction.json</span></a></th><td data-label="What it covers">Seven more construction scenarios, six of which use leaf scripts ending in opcode <span class="mono">0x7f</span>: <span class="mono">OP_SUCCESS127</span> in tapscript, labeled <span class="mono">OP_SUBSTR</span> in the file. One must fail. They test output construction only, not signatures.</td><td class="num" data-label="Vectors">7</td></tr>
+    </tbody>
+   </table>
+  </div>
+  <h3 class="sub-h">Run the reference implementation</h3>
+  <p class="note">The Python reference runs the two construction files, <span class="mono">p2mr_construction.json</span> and <span class="mono">p2mr_pqc_construction.json</span>; it does not run the spending vectors. It also runs four negative structure tests on malformed trees, such as a tree deeper than 128. It reads them from a relative path, so run it from its own folder, and it uses only the Python standard library.</p>
+<pre tabindex="0" role="region" aria-label="Code: commands to run the reference implementation"><span class="c"># from a clone of github.com/bitcoin/bips</span>
+cd bip-0360/ref-impl/python
+python3 -m p2mr</pre>
+ </div>
+</section>
+
+<section class="section" aria-labelledby="impls">
+ <div class="wrap">
+  <p class="kicker"><span>Experimental</span><span class="tex" aria-hidden="true">1966bbb 2026-12-03 · 0284dee 2026-12-06 · df42ced 2026-12-06</span></p>
+  <h2 id="impls">Experimental implementations</h2>
+  <p class="sub">Development branches and pull requests that implement P2MR. They track different versions of the BIP and may not yet follow every rule of version 0.13.0; check them against the test vectors. Commits and dates were checked on 2026-12-17; dates are commit dates in the committer's time zone.</p>
+  <div class="table-scroll" role="region" aria-labelledby="impls-cap" tabindex="0">
+   <table class="impl-table stack">
+    <caption id="impls-cap">Implementations of BIP 360, by project</caption>
+    <thead><tr><th scope="col">Project</th><th scope="col">Where</th><th scope="col">Latest commit</th><th scope="col">Notes</th></tr></thead>
+    <tbody>
+     <tr>
+      <th scope="row" data-label="Project"><b>Bitcoin Core fork</b><span class="meta">C++</span></th>
+      <td data-label="Where"><a href="https://github.com/cryptoquick/bitcoin/tree/p2mr"><span class="mono">cryptoquick/bitcoin</span></a><span class="meta">branch <span class="mono">p2mr</span></span></td>
+      <td data-label="Latest commit"><span class="mono">1966bbb</span><span class="meta">2026-12-03</span></td>
+      <td data-label="Notes">P2MR in a fork of Bitcoin Core. It also carries experimental post-quantum signature code (<span class="mono">src/libbitcoinpqc</span>), which goes beyond BIP 360.</td>
+     </tr>
+     <tr>
+      <th scope="row" data-label="Project"><b>rust-bitcoin fork</b><span class="meta">Rust</span></th>
+      <td data-label="Where"><a href="https://github.com/cryptoquick/rust-bitcoin/tree/p2mr"><span class="mono">cryptoquick/rust-bitcoin</span></a><span class="meta">branch <span class="mono">p2mr</span></span></td>
+      <td data-label="Latest commit"><span class="mono">0284dee</span><span class="meta">2026-12-06</span></td>
+      <td data-label="Notes">P2MR support in a fork of rust-bitcoin, in the <span class="mono">bitcoin/src/p2mr</span> module.</td>
+     </tr>
+     <tr>
+      <th scope="row" data-label="Project"><b>bitcoinjs-lib</b><span class="meta">TypeScript</span></th>
+      <td data-label="Where"><a href="https://github.com/bitcoinjs/bitcoinjs-lib/pull/2312"><span class="mono">bitcoinjs/bitcoinjs-lib</span></a><span class="meta">pull request #2312</span></td>
+      <td data-label="Latest commit"><span class="mono">df42ced</span><span class="meta">2026-12-06</span></td>
+      <td data-label="Notes">Adds a P2MR payment type. Its tests use the construction vectors as of 2026-12-02 (9 of the current 10; they predate <span class="mono">p2mr_empty_leaf_script</span>), the PQC construction vectors and its own sighash fixtures, not <span class="mono">p2mr_spending.json</span>. Not merged into bitcoinjs-lib as of 2026-12-17.</td>
+     </tr>
+    </tbody>
+   </table>
+  </div>
+ </div>
+</section>
+
+<section class="section" aria-labelledby="pqc">
+ <div class="wrap">
+  <p class="kicker"><span>Separate from BIP 360</span><span class="tex" aria-hidden="true">ML-DSA-44 · SLH-DSA-SHA2-128s · 616eb29</span></p>
+  <h2 id="pqc">Post-quantum signature libraries</h2>
+  <p class="sub">BIP 360 does not add post-quantum signatures. These libraries explore them for possible future proposals, and are listed here because they are often mentioned alongside BIP 360.</p>
+  <div class="table-scroll" role="region" aria-label="Table: post-quantum signature libraries" tabindex="0">
+   <table class="impl-table stack">
+    <caption id="pqc-cap">Post-quantum signature libraries</caption>
+    <thead><tr><th scope="col">Project</th><th scope="col">Where</th><th scope="col">Latest commit</th><th scope="col">Notes</th></tr></thead>
+    <tbody>
+     <tr>
+      <th scope="row" data-label="Project"><b>libbitcoinpqc</b><span class="meta">C</span></th>
+      <td data-label="Where"><a href="https://github.com/cryptoquick/libbitcoinpqc"><span class="mono">cryptoquick/libbitcoinpqc</span></a><span class="meta">branch <span class="mono">main</span></span></td>
+      <td data-label="Latest commit"><span class="mono">616eb29</span><span class="meta">2026-12-03</span></td>
+      <td data-label="Notes">ML-DSA-44 and SLH-DSA-SHA2-128s signatures. Its README says it “does not implement BIP 360 rules, addresses, or script validation.”</td>
+     </tr>
+     <tr>
+      <th scope="row" data-label="Project"><b>libbitcoinpqc-bindings</b><span class="meta">Rust · Python · Node.js · WASM</span></th>
+      <td data-label="Where"><a href="https://github.com/jbride/libbitcoinpqc-bindings"><span class="mono">jbride/libbitcoinpqc-bindings</span></a><span class="meta">branch <span class="mono">main</span></span></td>
+      <td data-label="Latest commit"><span class="mono">b30d75a</span><span class="meta">2026-08-14</span></td>
+      <td data-label="Notes">Language bindings for libbitcoinpqc. Since BIP 360 version 0.12.1, the earlier Rust and JS example implementations live here. A fork, <a href="https://github.com/cryptoquick/libbitcoinpqc-bindings"><span class="mono">cryptoquick/libbitcoinpqc-bindings</span></a>, is at <span class="mono">8c3e95e</span> (2026-12-04). Both READMEs describe post-quantum <span class="mono">OP_CHECKSIG</span> overloads as part of BIP 360; the current BIP does not define them.</td>
+     </tr>
+    </tbody>
+   </table>
+  </div>
+  <p class="note">Know of another implementation? <a href="https://github.com/cryptoquick/bip360.org/issues">Open an issue on this site's repository</a>.</p>
+ </div>
+</section>
+<nav class="pager wrap" aria-label="Previous and next page"><a class="prev" rel="prev" href="bip360.html"><span>Previous</span>Specification</a><a class="next" rel="next" href="status.html"><span>Next</span>Status</a></nav>
+</main>
+<footer class="site-footer">
+ <div class="wrap">
+  <div class="cols">
+   <div>
+    <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span><b>BIP 360</b> <span class="full">Pay-to-Merkle-Root</span></a>
+    <p>BIP 360 is a Draft proposal. It has not been activated on Bitcoin.</p>
+    <p>This site follows BIP 360 version 0.13.0, as of bitcoin/bips commit <a href="https://github.com/bitcoin/bips/blob/01b72c1d9261c9c8fef2708387824180c217ee4f/bip-0360.mediawiki"><span class="mono">01b72c1</span></a>.</p>
+   </div>
+   <div>
+    <h2>Explore</h2>
+    <ul><li><a href="./">Overview</a></li><li><a href="how-it-works.html">How it works</a></li><li><a href="bip360.html">Specification</a></li><li><a href="implementations.html">Implementations</a></li><li><a href="status.html">Status</a></li><li><a href="media.html">Media</a></li><li><a href="faq.html">FAQ</a></li><li><a href="contribute.html">Get involved</a></li></ul>
+   </div>
+   <div>
+    <h2>Source</h2>
+    <ul><li><a href="https://github.com/bitcoin/bips/blob/master/bip-0360.mediawiki">BIP 360 in bitcoin/bips</a></li><li><a href="https://github.com/cryptoquick/bip360.org/blob/main/implementations.html">Edit this page on GitHub</a></li><li><a href="https://github.com/cryptoquick/bip360.org/issues">Report an issue</a></li><li><a href="https://github.com/cryptoquick/bip360.org">Source of this site</a></li></ul>
+   </div>
+  </div>
+  <div class="fine">
+   <p>All content is owned and licensed by the respective author(s). This website makes no claim of ownership. The text of BIP 360 is licensed under BSD-3-Clause.</p>
+   <p>Page updated 2026-12-17</p>
+  </div>
+ </div>
+</footer>
+</body>
+</html>

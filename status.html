@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Status &amp; history · BIP 360</title>
+<meta name="description" content="BIP 360 is a Draft and has not been activated. Where it stands in the BIP process, every version since 2024, and related proposals.">
+<link rel="canonical" href="https://bip360.org/status.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"BIP 360","item":"https://bip360.org/"},{"@type":"ListItem","position":2,"name":"Status","item":"https://bip360.org/status.html"}]}]}</script>
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0E1014" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="assets/site.css">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BIP 360">
+<meta property="og:url" content="https://bip360.org/status.html">
+<meta property="og:title" content="Status &amp; history · BIP 360">
+<meta property="og:description" content="BIP 360 is a Draft and has not been activated. Where it stands in the BIP process, every version since 2024, and related proposals.">
+<meta property="og:image" content="https://bip360.org/og/bip360-card-v1.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="BIP 360, Pay-to-Merkle-Root, a proposed soft fork. Taproot, minus the key path. Resistant to long-exposure quantum attacks. A five-leaf script tree with the path from leaf D to the Merkle root highlighted and the internal key crossed out.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Status &amp; history · BIP 360">
+<meta name="twitter:description" content="BIP 360 is a Draft and has not been activated. Where it stands in the BIP process, every version since 2024, and related proposals.">
+<meta name="twitter:creator" content="@cryptoquick">
+<meta name="twitter:image" content="https://bip360.org/og/bip360-card-v1.png">
+<meta name="twitter:image:alt" content="BIP 360, Pay-to-Merkle-Root, a proposed soft fork. Taproot, minus the key path. Resistant to long-exposure quantum attacks. A five-leaf script tree with the path from leaf D to the Merkle root highlighted and the internal key crossed out.">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+ <div class="wrap">
+  <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span><b>BIP 360</b> <span class="full">Pay-to-Merkle-Root</span></a>
+  <nav class="nav" aria-label="Main"><ul><li><a href="how-it-works.html">How it works</a></li><li><a href="bip360.html">Specification</a></li><li><a href="implementations.html">Implementations</a></li><li><a href="status.html" aria-current="page">Status</a></li><li><a href="media.html">Media</a></li><li><a href="faq.html">FAQ</a></li><li><a class="btn-nav" href="contribute.html">Get involved</a></li></ul></nav>
+  <details class="menu"><summary>Menu</summary><nav aria-label="Main"><ul><li><a href="./">Overview</a></li><li><a href="how-it-works.html">How it works</a></li><li><a href="bip360.html">Specification</a></li><li><a href="implementations.html">Implementations</a></li><li><a href="status.html" aria-current="page">Status</a></li><li><a href="media.html">Media</a></li><li><a href="faq.html">FAQ</a></li><li><a href="contribute.html">Get involved</a></li></ul></nav></details>
+ </div>
+</header>
+<main id="main">
+<header class="hero page">
+ <div class="wrap">
+  <div>
+   <p class="eyebrow"><b>BIP 360</b> Status &amp; history</p>
+   <h1>Status &amp; history</h1>
+   <p class="lead">BIP 360 is a Draft. It has been merged into the bitcoin/bips repository and is still being refined. It has not been activated on Bitcoin, and the BIP does not define how or when it would be.</p>
+   <p class="status-chip">Draft · v0.13.0 · not activated</p>
+  </div>
+ </div>
+</header>
+
+<section class="section tight" aria-labelledby="at-a-glance">
+ <div class="wrap">
+  <p class="kicker"><span>Facts</span><span class="tex" aria-hidden="true">BIP: 360 · Type: Specification · Requires: 340, 341, 342 · License: BSD-3-Clause</span></p>
+  <h2 id="at-a-glance">BIP 360 at a glance</h2>
+  <dl class="glance">
+   <div><dt>Title</dt><dd>Pay-to-Merkle-Root (P2MR)</dd></div>
+   <div><dt>Earlier names</dt><dd><a href="faq.html#earlier-names">P2QRH, P2TSH</a></dd></div>
+   <div><dt>Layer · Type</dt><dd>Consensus (soft fork) · Specification</dd></div>
+   <div><dt>Status</dt><dd>Draft, not activated</dd></div>
+   <div><dt>Version</dt><dd>0.13.0 · <span class="nw">2026-12-04</span></dd></div>
+   <div><dt>Authors</dt><dd>Hunter Beast, Ethan Heilman, Isabel Foxen Duke</dd></div>
+   <div><dt>Number assigned</dt><dd class="nw">2024-12-18</dd></div>
+   <div><dt>Merged into bitcoin/bips</dt><dd class="nw">2026-02-11</dd></div>
+   <div><dt>Requires</dt><dd>BIP 340, 341, 342</dd></div>
+   <div><dt>Addresses</dt><dd><span class="mono">bc1z…</span> (SegWit version 2)</dd></div>
+   <div><dt>License</dt><dd>BSD-3-Clause</dd></div>
+   <div><dt>Text as of</dt><dd><a href="https://github.com/bitcoin/bips/blob/01b72c1d9261c9c8fef2708387824180c217ee4f/bip-0360.mediawiki">bitcoin/bips <span class="mono">01b72c1</span></a></dd></div>
+  </dl>
+ </div>
+</section>
+
+<section class="section" aria-labelledby="process">
+ <div class="wrap">
+  <p class="kicker"><span>The BIP process</span><span class="tex" aria-hidden="true">Status: &lt;Draft | Complete | Deployed | Closed&gt;</span></p>
+  <h2 id="process">Where BIP 360 stands</h2>
+  <p class="sub">BIP 3 defines the path of a proposal through four statuses: Draft, Complete, Deployed and Closed. BIP 360 is at the first one.</p>
+  <ol class="lifecycle">
+   <li class="now">
+    <span class="here">BIP 360 is here</span>
+    <h3>Draft</h3>
+    <p>The proposal has a number and is in the BIPs repository. Its authors can still change it, through pull requests.</p>
+   </li>
+   <li>
+    <h3>Complete</h3>
+    <p>The authors have finished their planned work and recommend adoption. A specification BIP needs a working reference implementation and comprehensive test vectors first. <a href="implementations.html#reference">What exists today</a>.</p>
+   </li>
+   <li>
+    <h3>Deployed</h3>
+    <p>The BIP is in active use. For a soft fork, convincing evidence includes its activation criteria having been met on the network.</p>
+   </li>
+  </ol>
+  <p class="note">A BIP can also be moved to Closed, for example if its authors stop working on it. Source: <a href="https://github.com/bitcoin/bips/blob/master/bip-0003.md#progression-through-bip-statuses">BIP 3, Progression through BIP Statuses</a>.</p>
+ </div>
+</section>
+
+<section class="section" aria-labelledby="history">
+ <div class="wrap">
+  <p class="kicker"><span>History</span><span class="tex" aria-hidden="true">0.1.0 2024-09-27 · 0.5.1 2024-12-18 · 0.11.0 2026-02-10 · 0.13.0 2026-12-04</span></p>
+  <h2 id="history">Every version, from the changelog</h2>
+  <p class="sub">The proposal has changed a lot since 2024, and so has its name: P2QRH, then P2TSH, then P2MR. Version entries are copied from the BIP's changelog. Milestones outside the changelog, and Bitcoin Optech's coverage, are marked separately.</p>
+  <ol class="timeline">
+   <li class="era"><span class="era-name">P2MR</span><p>Pay-to-Merkle-Root, since 0.11.0</p></li>
+   <li class="current"><span class="v">0.13.0</span><span class="d">2026-12-04</span><p>Execute depth-zero leaf scripts; policy may discourage such paths.</p><p class="cov"><a href="https://bitcoinops.org/en/newsletters/2026/12/11/">Optech #435</a></p></li>
+   <li><span class="v">0.12.1</span><span class="d">2026-07-24</span>
+    <ul>
+     <li>Add Python example implementation for construction of BIP 360 outputs and control blocks.</li>
+     <li>Remove Rust and JS example implementations, which were moved to <a href="https://github.com/jbride/libbitcoinpqc-bindings">https://github.com/jbride/libbitcoinpqc-bindings</a>.</li>
+     <li>Test vector updates and fixes.</li>
+    </ul>
+   </li>
+   <li><span class="v">0.12.0</span><span class="d">2026-06-18</span><p>Make depth-zero script trees anyone-can-spend.</p><p class="cov"><a href="https://bitcoinops.org/en/newsletters/2026/06/26/#bips-2198">Optech #411</a></p></li>
+   <li class="mark"><span class="v">Merged</span><span class="d">2026-02-11</span><p>BIP 360 is merged into bitcoin/bips, in pull request <a href="https://github.com/bitcoin/bips/pull/1670">#1670</a>.</p><p class="cov"><a href="https://bitcoinops.org/en/newsletters/2026/02/20/#bips-1670">Optech #393</a></p></li>
+   <li><span class="v">0.11.0</span><span class="d">2026-02-10</span><p>Rename BIP from Pay-to-Tapscript-Hash (P2TSH) to Pay-to-Merkle-Root (P2MR)</p></li>
+   <li class="era"><span class="era-name">P2TSH</span><p>Pay-to-Tapscript-Hash, 0.10.0 to 0.10.3</p></li>
+   <li><span class="v">0.10.3</span><span class="d">2026-02-06</span><p>Rename tapscript-native output type to script tree output type.</p></li>
+   <li><span class="v">0.10.2</span><span class="d">2026-01-23</span><p>Fix bug in verification, minor review comments and adopt <a href="https://github.com/bitcoin/bips/blob/master/bip-0003.md">BIP 3</a> conventions.</p></li>
+   <li><span class="v">0.10.1</span><span class="d">2026-01-21</span><p>Terminology and clarity improvements, addressed feedback from reviews.</p></li>
+   <li><span class="v">0.10.0</span><span class="d">2025-09-17</span><p>Rewrote BIP for clarity and renamed from P2QRH to P2TSH</p></li>
+   <li class="era"><span class="era-name">P2QRH</span><p>Pay to Quantum Resistant Hash, 0.1.0 to 0.9.0</p><p class="cov"><a href="https://bitcoinops.org/en/newsletters/2025/03/07/#update-on-bip360-pay-to-quantum-resistant-hash-p2qrh">Optech #344</a></p></li>
+   <li><span class="v">0.9.0</span><span class="d">2025-07-20</span><p>Changed the Witness Version from 3 to 2.</p></li>
+   <li><span class="v">0.8.0</span><span class="d">2025-07-07</span><p>P2QRH is now a P2TR with the vulnerable key path spend removed. Number of PQ signature algorithms supported reduced from three to two. PQ signature algorithm support is now added via opcodes or leaf version.</p></li>
+   <li><span class="v">0.7.0</span><span class="d">2025-03-18</span><p>Correct inconsistencies in commitment and attestation structure. Switch from Merkle tree commitment to sorted vector hash commitment. Update descriptor format.</p></li>
+   <li><span class="v">0.6.2</span><span class="d">2025-03-12</span><p>Add verification times for each algorithm. 256 to 128 (NIST V to NIST I). Add key type bitmask. Clarify multisig semantics.</p></li>
+   <li><span class="v">0.6.1</span><span class="d">2025-02-23</span><p>More points of clarification from review. Update dead link.</p></li>
+   <li><span class="v">0.6.0</span><span class="d">2025-01-20</span><p>Remove SQIsign from consideration due to significant performance concerns. Refactor language from long range attack to long exposure so as to not be confused with the language around block re-org attacks.</p></li>
+   <li><span class="v">0.5.1</span><span class="d">2024-12-18</span><p>Assigned BIP number.</p></li>
+   <li><span class="v">0.5.0</span><span class="d">2024-12-13</span><p>Update to use Merkle tree for attestation commitment. Update LR &amp; SR quantum attack scenarios.</p></li>
+   <li><span class="v">0.4.0</span><span class="d">2024-12-01</span><p>Add details on attestation structure and parsing.</p></li>
+   <li><span class="v">0.3.0</span><span class="d">2024-10-21</span><p>Replace XMSS with CRYSTALS-Dilithium due to NIST approval and size constraints.</p></li>
+   <li><span class="v">0.2.2</span><span class="d">2024-09-30</span><p>Refactor the ECC vs PoW section. Swap quitness for attestation.</p></li>
+   <li><span class="v">0.2.1</span><span class="d">2024-09-29</span><p>Update section on PoW to include partial-preimage.</p></li>
+   <li><span class="v">0.2.0</span><span class="d">2024-09-28</span><p>Add Winternitz, XMSS signatures, and security assumption types to PQC table. Omit NIST Level I table. Add spend script specification. Add revealed public key scenario table.</p></li>
+   <li><span class="v">0.1.0</span><span class="d">2024-09-27</span><p>Initial draft proposal</p></li>
+   <li class="mark"><span class="v">Rough draft</span><span class="d">before 0.1.0</span><p>Hunter Beast posts a “rough draft” BIP to Delving Bitcoin and the mailing list, for version 3 SegWit addresses with a quantum-resistant signature algorithm.</p><p class="cov"><a href="https://bitcoinops.org/en/newsletters/2024/06/14/">Optech #307</a></p></li>
+  </ol>
+  <p class="note">Version 0.12.0 came from pull request <a href="https://github.com/bitcoin/bips/pull/2198">#2198</a>, and version 0.13.0 was merged on 2026-12-09 in <a href="https://github.com/bitcoin/bips/pull/2388">#2388</a>. The text was last edited on 2026-12-15 (<a href="https://github.com/bitcoin/bips/pull/2406">#2406</a>), and the reference code on 2026-12-16 (<a href="https://github.com/bitcoin/bips/pull/2387">#2387</a>), without a version change. The full history is in the <a href="https://github.com/bitcoin/bips/commits/master/bip-0360.mediawiki">commit log</a>.</p>
+ </div>
+</section>
+
+<section class="section" aria-labelledby="follow">
+ <div class="wrap">
+  <p class="kicker"><span>Follow along</span><span class="tex" aria-hidden="true">github.com/bitcoin/bips/blob/master/bip-0360.mediawiki</span></p>
+  <h2 id="follow">Where changes happen</h2>
+  <div class="grid3">
+   <a class="card" href="https://github.com/bitcoin/bips/pulls?q=is%3Apr+is%3Aopen+in%3Atitle+360"><h3>Open pull requests</h3><p>Proposed changes to BIP 360 are reviewed as pull requests in bitcoin/bips.</p><p class="more ext">bitcoin/bips</p></a>
+   <a class="card" href="https://groups.google.com/g/bitcoindev"><h3>Bitcoin Development Mailing List</h3><p>The BIP's Related Work section summarizes discussions from this list that partly inspired the design of P2MR.</p><p class="more ext">bitcoindev</p></a>
+   <a class="card" href="https://bitcoinops.org/en/topics/quantum-resistance/"><h3>Bitcoin Optech</h3><p>The “Quantum resistance” topic collects Optech's newsletter coverage, BIP 360 included.</p><p class="more ext">bitcoinops.org</p></a>
+  </div>
+ </div>
+</section>
+
+<section class="section" aria-labelledby="discussions">
+ <div class="wrap">
+  <p class="kicker"><span>Discussions</span><span class="tex" aria-hidden="true">delvingbitcoin.org · groups.google.com/g/bitcoindev</span></p>
+  <h2 id="discussions">Where BIP 360 is discussed</h2>
+  <p class="sub">Public threads about BIP 360 on Delving Bitcoin and the Bitcoin Development Mailing List, in the order Bitcoin Optech covered them.</p>
+  <ol class="threads">
+   <li><a class="ext" href="https://delvingbitcoin.org/t/proposing-a-p2qrh-bip-towards-a-quantum-resistant-soft-fork/956">Proposing a P2QRH BIP towards a quantum resistant soft fork</a><span class="meta">Delving Bitcoin · <a href="https://bitcoinops.org/en/newsletters/2024/06/14/">Optech #307</a>, 2024-06-14</span></li>
+   <li><a class="ext" href="https://delvingbitcoin.org/t/public-key-recovery-for-ec-leaves-in-p2mr-bip-360/2603">Public key recovery for EC leaves in P2MR (BIP 360)</a><span class="meta">Delving Bitcoin · <a href="https://bitcoinops.org/en/newsletters/2026/07/03/">Optech #412</a>, 2026-07-03</span></li>
+   <li><a class="ext" href="https://groups.google.com/g/bitcoindev/c/p8AVEmAtWdA">Aligning privacy incentives in P2MR</a><span class="meta">Bitcoin Development Mailing List · <a href="https://bitcoinops.org/en/newsletters/2026/07/03/">Optech #412</a>, 2026-07-03 · cited in the BIP's <a href="bip360.html#rationale">Rationale</a></span></li>
+   <li><a class="ext" href="https://delvingbitcoin.org/t/pqc-output-type-discussion/2749">PQC output type discussion</a><span class="meta">Delving Bitcoin · <a href="https://bitcoinops.org/en/newsletters/2026/08/07/">Optech #417</a>, 2026-08-07, and later issues</span></li>
+  </ol>
+  <p class="note">Earlier mailing list threads that shaped P2MR are linked in the BIP's <a href="bip360.html#related-work">Related Work</a> section.</p>
+ </div>
+</section>
+
+<section class="section" aria-labelledby="related">
+ <div class="wrap">
+  <p class="kicker"><span>Related proposals</span><span class="tex" aria-hidden="true">BIP 361 · Requires: TBD Post Quantum Signature BIP</span></p>
+  <h2 id="related">Separate proposals, separate scope</h2>
+  <div class="grid2">
+   <a class="card" href="https://github.com/bitcoin/bips/blob/master/bip-0361.mediawiki"><p class="n">BIP 361 · Draft</p><h3>Post Quantum Migration and Legacy Signature Sunset</h3><p>A separate Informational proposal by Jameson Lopp and other authors. Its header lists a post-quantum signature BIP, still to be defined, as a requirement.</p><p class="more ext">bip-0361.mediawiki</p></a>
+   <a class="card" href="https://github.com/cryptoquick/bips/blob/hourglass-v2/bip-hourglass-v2.mediawiki"><p class="n">No BIP number</p><h3>Hourglass</h3><p>Proposed separately by members of the BIP 360 team, to address a possible supply shock from quantum recovery of vulnerable coins. BIP 360 leaves that subject out of scope.</p><p class="more ext">cryptoquick/bips</p></a>
+  </div>
+ </div>
+</section>
+<nav class="pager wrap" aria-label="Previous and next page"><a class="prev" rel="prev" href="implementations.html"><span>Previous</span>Implementations</a><a class="next" rel="next" href="media.html"><span>Next</span>Media</a></nav>
+</main>
+<footer class="site-footer">
+ <div class="wrap">
+  <div class="cols">
+   <div>
+    <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span><b>BIP 360</b> <span class="full">Pay-to-Merkle-Root</span></a>
+    <p>BIP 360 is a Draft proposal. It has not been activated on Bitcoin.</p>
+    <p>This site follows BIP 360 version 0.13.0, as of bitcoin/bips commit <a href="https://github.com/bitcoin/bips/blob/01b72c1d9261c9c8fef2708387824180c217ee4f/bip-0360.mediawiki"><span class="mono">01b72c1</span></a>.</p>
+   </div>
+   <div>
+    <h2>Explore</h2>
+    <ul><li><a href="./">Overview</a></li><li><a href="how-it-works.html">How it works</a></li><li><a href="bip360.html">Specification</a></li><li><a href="implementations.html">Implementations</a></li><li><a href="status.html">Status</a></li><li><a href="media.html">Media</a></li><li><a href="faq.html">FAQ</a></li><li><a href="contribute.html">Get involved</a></li></ul>
+   </div>
+   <div>
+    <h2>Source</h2>
+    <ul><li><a href="https://github.com/bitcoin/bips/blob/master/bip-0360.mediawiki">BIP 360 in bitcoin/bips</a></li><li><a href="https://github.com/cryptoquick/bip360.org/blob/main/status.html">Edit this page on GitHub</a></li><li><a href="https://github.com/cryptoquick/bip360.org/issues">Report an issue</a></li><li><a href="https://github.com/cryptoquick/bip360.org">Source of this site</a></li></ul>
+   </div>
+  </div>
+  <div class="fine">
+   <p>All content is owned and licensed by the respective author(s). This website makes no claim of ownership. The text of BIP 360 is licensed under BSD-3-Clause.</p>
+   <p>Page updated 2026-12-17</p>
+  </div>
+ </div>
+</footer>
+</body>
+</html>

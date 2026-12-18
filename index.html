@@ -1,407 +1,343 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="utf-8">
-    <meta name="description" content="A proposed SegWit v2 output type (bc1z…) that works like Taproot without the key path: script-path spends only. Resistant to long-exposure quantum attacks." />
-    <meta name="keywords" content="bitcoin, bitcoin improvement proposals, bip, bips, static, share" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BIP 360: Pay-to-Merkle-Root (P2MR)</title>
+<meta name="description" content="A proposed SegWit v2 output type (bc1z…) that works like Taproot without the key path: script-path spends only. Resistant to long-exposure quantum attacks.">
+<link rel="canonical" href="https://bip360.org/">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://bip360.org/#website","url":"https://bip360.org/","name":"BIP 360","alternateName":["bip360.org"],"description":"A proposed SegWit v2 output type (bc1z…) that works like Taproot without the key path: script-path spends only. Resistant to long-exposure quantum attacks.","inLanguage":"en"},{"@type":"Person","@id":"https://bip360.org/#hunter-beast","name":"Hunter Beast","sameAs":["https://github.com/cryptoquick","https://x.com/cryptoquick","https://cryptoquick.substack.com/"]}]}</script>
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0E1014" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="assets/site.css">
 
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="bip360.org" />
-    <meta property="og:url" content="https://bip360.org/" />
-    <meta property="og:title" content="BIP 360: Pay-to-Merkle-Root (P2MR)" />
-    <meta property="og:description" content="A proposed SegWit v2 output type (bc1z…) that works like Taproot without the key path: script-path spends only. Resistant to long-exposure quantum attacks." />
-    <meta property="og:image" content="https://bip360.org/og/bip360-card-v1.png" />
-    <meta property="og:image:type" content="image/png" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="BIP 360, Pay-to-Merkle-Root, a proposed soft fork. Taproot, minus the key path. Resistant to long-exposure quantum attacks. A five-leaf script tree with the path from leaf D to the Merkle root highlighted and the internal key crossed out." />
-
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="BIP 360: Pay-to-Merkle-Root (P2MR)" />
-    <meta name="twitter:description" content="A proposed SegWit v2 output type (bc1z…) that works like Taproot without the key path: script-path spends only. Resistant to long-exposure quantum attacks." />
-    <meta name="twitter:creator" content="@cryptoquick" />
-    <meta name="twitter:image" content="https://bip360.org/og/bip360-card-v1.png" />
-    <meta name="twitter:image:alt" content="BIP 360, Pay-to-Merkle-Root, a proposed soft fork. Taproot, minus the key path. Resistant to long-exposure quantum attacks. A five-leaf script tree with the path from leaf D to the Merkle root highlighted and the internal key crossed out." />
-
-    <title>BIP 360: Pay-to-Merkle-Root (P2MR)</title>
-
-
-    <!-- <link rel="stylesheet" href="/style.css" /> -->
-    <!-- <link rel="stylesheet" href="/style.tailwind.css" /> -->
-    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-    <link rel="stylesheet" href="style.dark.css" />
-
-    <script>
-        // setup plausible function for custom events
-        window.plausible = window.plausible || function () { (window.plausible.q = window.plausible.q || []).push(arguments) }
-
-        // Simple dark mode implementation
-        function toggleDarkMode(mode) {
-            if (mode === 'dark') {
-                document.documentElement.classList.add('dark');
-                localStorage.setItem('theme', 'dark');
-                document.getElementById('toggleDark_light').style.display = 'block';
-                document.getElementById('toggleDark_dark').style.display = 'none';
-            } else {
-                document.documentElement.classList.remove('dark');
-                localStorage.setItem('theme', 'light');
-                document.getElementById('toggleDark_light').style.display = 'none';
-                document.getElementById('toggleDark_dark').style.display = 'block';
-            }
-        }
-
-        // Initialize dark mode based on localStorage or system preference
-        document.addEventListener('DOMContentLoaded', function () {
-            const theme = localStorage.getItem('theme');
-            if (theme === 'dark' || (!theme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-                toggleDarkMode('dark');
-            } else {
-                toggleDarkMode('light');
-            }
-        });
-
-        function toggleReadMore() {
-            const content = document.getElementById('readMoreContent');
-            const button = document.getElementById('toggleButton');
-            if (content.classList.contains('hidden')) {
-                content.classList.remove('hidden');
-                button.textContent = 'Read less';
-            } else {
-                content.classList.add('hidden');
-                button.textContent = 'Read more...';
-            }
-        }
-
-        function toggleMediaDropdown() {
-            const dropdown = document.getElementById('mediaDropdown');
-            const icon = document.getElementById('mediaDropdownIcon');
-            const isVisible = !dropdown.classList.contains('invisible');
-
-            if (isVisible) {
-                dropdown.classList.add('invisible', 'opacity-0');
-                icon.style.transform = 'rotate(0deg)';
-            } else {
-                dropdown.classList.remove('invisible', 'opacity-0');
-                icon.style.transform = 'rotate(180deg)';
-            }
-        }
-
-        // Initialize media dropdown functionality
-        document.addEventListener('DOMContentLoaded', function () {
-            const mediaDropdownBtn = document.getElementById('mediaDropdownBtn');
-            if (mediaDropdownBtn) {
-                mediaDropdownBtn.addEventListener('click', toggleMediaDropdown);
-            }
-        });
-    </script>
-
-    <style>
-        /* variables to override on pagefind */
-        /* https://pagefind.app/docs/ui-usage/#customising-the-styles */
-        /* values are from tailwind: https://tailwindcss.com/docs/customizing-colors */
-        :root {
-            --pagefind-ui-primary: #334155;
-            --pagefind-ui-text: #334155;
-            --pagefind-ui-background: #ffffff;
-            --pagefind-ui-border-width: 1px;
-            --pagefind-ui-border-radius: 4px;
-        }
-
-        html.dark {
-            --pagefind-ui-primary: #d1d5db;
-            --pagefind-ui-text: #d1d5db;
-            --pagefind-ui-background: #18181b;
-            --pagefind-ui-border: #152028;
-        }
-
-        mark {
-            background-color: #ff9900 !important;
-            color: #6b7280 !important;
-        }
-
-        /* Ensure navigation hover works */
-        .nav-link {
-            transition: color 0.2s ease;
-        }
-
-        .nav-link:hover {
-            color: #ff9900 !important;
-        }
-
-        .text-btc-orange {
-            color: #ff9900 !important;
-        }
-
-        .border-btc-orange {
-            border-color: #ff9900 !important;
-        }
-
-        a {
-            font-weight: 700;
-            text-decoration-color: #f90;
-            text-decoration-line: underline;
-            text-decoration-thickness: 2px;
-            text-underline-offset: 2px;
-        }
-
-        a:hover {
-            --tw-text-opacity: 1;
-            color: rgb(255 153 0 / var(--tw-text-opacity));
-        }
-
-        /* Dark mode colors */
-        .dark .dark\:text-gray-100 {
-            color: rgb(243 244 246);
-        }
-
-        .dark .dark\:text-gray-300 {
-            color: rgb(209 213 219);
-        }
-
-        .dark .dark\:text-gray-400 {
-            color: rgb(156 163 175);
-        }
-
-        .dark .dark\:bg-zinc-800 {
-            background-color: rgb(39 39 42);
-        }
-
-        .dark .dark\:bg-zinc-900 {
-            background-color: rgb(24 24 27);
-        }
-
-        .dark .dark\:border-gray-700 {
-            border-color: rgb(55 65 81);
-        }
-
-        /* Mobile dropdown positioning */
-        @media (max-width: 1023px) {
-            #mediaDropdown {
-                left: 50%;
-                transform: translateX(-50%);
-            }
-        }
-    </style>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BIP 360">
+<meta property="og:url" content="https://bip360.org/">
+<meta property="og:title" content="BIP 360: Pay-to-Merkle-Root (P2MR)">
+<meta property="og:description" content="A proposed SegWit v2 output type (bc1z…) that works like Taproot without the key path: script-path spends only. Resistant to long-exposure quantum attacks.">
+<meta property="og:image" content="https://bip360.org/og/bip360-card-v1.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="BIP 360, Pay-to-Merkle-Root, a proposed soft fork. Taproot, minus the key path. Resistant to long-exposure quantum attacks. A five-leaf script tree with the path from leaf D to the Merkle root highlighted and the internal key crossed out.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="BIP 360: Pay-to-Merkle-Root (P2MR)">
+<meta name="twitter:description" content="A proposed SegWit v2 output type (bc1z…) that works like Taproot without the key path: script-path spends only. Resistant to long-exposure quantum attacks.">
+<meta name="twitter:creator" content="@cryptoquick">
+<meta name="twitter:image" content="https://bip360.org/og/bip360-card-v1.png">
+<meta name="twitter:image:alt" content="BIP 360, Pay-to-Merkle-Root, a proposed soft fork. Taproot, minus the key path. Resistant to long-exposure quantum attacks. A five-leaf script tree with the path from leaf D to the Merkle root highlighted and the internal key crossed out.">
 </head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+ <div class="wrap">
+  <a class="brand" href="./" aria-current="page"><span class="brand-mark" aria-hidden="true"></span><b>BIP 360</b> <span class="full">Pay-to-Merkle-Root</span></a>
+  <nav class="nav" aria-label="Main"><ul><li><a href="how-it-works.html">How it works</a></li><li><a href="bip360.html">Specification</a></li><li><a href="implementations.html">Implementations</a></li><li><a href="status.html">Status</a></li><li><a href="media.html">Media</a></li><li><a href="faq.html">FAQ</a></li><li><a class="btn-nav" href="contribute.html">Get involved</a></li></ul></nav>
+  <details class="menu"><summary>Menu</summary><nav aria-label="Main"><ul><li><a href="./" aria-current="page">Overview</a></li><li><a href="how-it-works.html">How it works</a></li><li><a href="bip360.html">Specification</a></li><li><a href="implementations.html">Implementations</a></li><li><a href="status.html">Status</a></li><li><a href="media.html">Media</a></li><li><a href="faq.html">FAQ</a></li><li><a href="contribute.html">Get involved</a></li></ul></nav></details>
+ </div>
+</header>
+<main id="main">
+<header class="hero">
+ <div class="wrap">
+  <p class="mission">A first step in hardening Bitcoin against the potential threat of quantum computers</p>
+  <div>
+   <p class="eyebrow"><b>BIP 360</b> Proposed soft fork</p>
+   <h1>Pay-to-<br>Merkle-Root</h1>
+   <p class="tag">Taproot, minus the key path.</p>
+   <p class="lead">A proposed new Bitcoin output type, with addresses that start with <span class="mono">bc1z</span>. It works like Taproot, but the output holds no public key, only the Merkle root of its scripts. That makes it resistant to long-exposure quantum attacks.</p>
+   <p class="status-chip">Draft · v0.13.0 · not activated</p>
+   <div class="ctas">
+    <a class="btn primary" href="how-it-works.html">How it works</a>
+    <a class="btn ghost" href="bip360.html">Read the specification</a>
+    <a class="btn ghost" href="implementations.html">Implementations</a>
+   </div>
+   <p class="addr"><b>Example address from the BIP</b>bc1zzmv50jjgxxhww6ve4g5zpewrkjq<wbr>hr06fyujpm20tuezdlxmfphcqfc80ve<small>Example only. P2MR is not activated, and nodes that do not recognize SegWit version 2 treat its outputs as anyone-can-spend: do not send bitcoin to it.</small></p>
+  </div>
+  <svg class="tree" viewBox="700 150 460 400" role="img" aria-labelledby="tree-t">
+   <title id="tree-t">A five-leaf script tree, leaves A to E. The path from leaf D up to the Merkle root is lit. The internal key, which Taproot would combine with the root, is crossed out.</title>
+   <path class="sv-line" d="M800,468 L800,434 Q800,428 806,428 L833,428 Q839,428 839,422 L839,388"/>
+   <path class="sv-line" d="M878,468 L878,434 Q878,428 872,428 L845,428 Q839,428 839,422 L839,388"/>
+   <path class="sv-line" d="M956,468 L956,434 Q956,428 962,428 L989,428 Q995,428 995,422 L995,388"/>
+   <path class="sv-line" d="M1112,468 L1112,399 Q1112,393 1106,393 L1059.5,393 Q1053.5,393 1053.5,387 L1053.5,318"/>
+   <path class="sv-line" d="M839,388 L839,313 Q839,307 845,307 L940.25,307 Q946.25,307 946.25,301 L946.25,226"/>
+   <g class="glow"><path class="sv-path-hl" d="M1034,468 L1034,434 Q1034,428 1028,428 L1001,428 Q995,428 995,422 L995,388 L995,359 Q995,353 1001,353 L1047.5,353 Q1053.5,353 1053.5,347 L1053.5,318 L1053.5,278 Q1053.5,272 1047.5,272 L952.25,272 Q946.25,272 946.25,266 L946.25,226"/></g>
+   <path class="sv-spark flow" d="M1034,468 L1034,434 Q1034,428 1028,428 L1001,428 Q995,428 995,422 L995,388 L995,359 Q995,353 1001,353 L1047.5,353 Q1053.5,353 1053.5,347 L1053.5,318 L1053.5,278 Q1053.5,272 1047.5,272 L952.25,272 Q946.25,272 946.25,266 L946.25,226"/>
+   <rect class="sv-node-on" x="831.5" y="380.5" width="15" height="15" rx="3"/>
+   <rect class="sv-node-hl" x="987.5" y="380.5" width="15" height="15" rx="3"/>
+   <rect class="sv-node-hl" x="1046" y="310.5" width="15" height="15" rx="3"/>
+   <rect class="sv-node" x="786" y="454" width="28" height="28" rx="4"/>
+   <rect class="sv-node" x="864" y="454" width="28" height="28" rx="4"/>
+   <rect class="sv-node-on" x="942" y="454" width="28" height="28" rx="4"/>
+   <rect class="sv-fill-hl" x="1020" y="454" width="28" height="28" rx="4"/>
+   <rect class="sv-node-on" x="1098" y="454" width="28" height="28" rx="4"/>
+   <g font-size="20" text-anchor="middle">
+    <text class="sv-text-faint" x="800" y="516">A</text>
+    <text class="sv-text-faint" x="878" y="516">B</text>
+    <text class="sv-text-faint" x="956" y="516">C</text>
+    <text class="sv-text-hl" x="1034" y="516">D</text>
+    <text class="sv-text-faint" x="1112" y="516">E</text>
+   </g>
+   <rect class="sv-fill-hl glow" x="928.25" y="208" width="36" height="36" rx="4"/>
+   <path class="sv-faint sv-dash" d="M920.25,226 L820.25,226"/>
+   <circle class="sv-faint" cx="796.25" cy="226" r="17" stroke-dasharray="5 6"/>
+   <path class="sv-faint" d="M786.25,216 L806.25,236 M806.25,216 L786.25,236"/>
+   <text class="sv-text-faint" x="796.25" y="190" font-size="20" text-anchor="middle">internal key</text>
+   <text class="sv-text" x="976" y="233" font-size="20">Merkle root</text>
+  </svg>
+ </div>
+</header>
 
-<body class="bg-white dark:bg-zinc-900">
-    <header
-        class="bg-white dark:bg-zinc-800 border-gray-200 dark:border-gray-700 border-b border-b-gray-200 dark:border-b-gray-700">
-        <nav class="flex items-center justify-center p-6 lg:px-8 lg:justify-between" aria-label="Global">
-            <div class="hidden lg:flex lg:flex-1">
-                &nbsp;
-            </div>
-            <div class="flex flex-col lg:flex-row items-center gap-y-4 lg:gap-x-12">
-                <a href="index.html" class="text-sm/6 font-semibold text-btc-orange nav-link"
-                    style="text-decoration: none;">INTRO</a>
-                <a href="bip360.html"
-                    class="text-sm/6 font-semibold text-gray-900 dark:text-gray-100 hover:text-btc-orange nav-link"
-                    style="text-decoration: none;">BIP 360</a>
-                <a href="https://github.com/cryptoquick/bips/blob/hourglass-v2/bip-hourglass-v2.mediawiki" target="_blank"
-                    class="text-sm/6 font-semibold text-gray-900 dark:text-gray-100 hover:text-btc-orange nav-link"
-                    style="text-decoration: none;">HOURGLASS</a>
-                <div class="relative group">
-                    <button id="mediaDropdownBtn" class="text-sm/6 font-semibold text-gray-900 dark:text-gray-100 hover:text-btc-orange nav-link flex items-center"
-                        style="text-decoration: none; background: none; border: none; cursor: pointer;">
-                        MEDIA
-                        <svg id="mediaDropdownIcon" class="w-4 h-4 ml-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                        </svg>
-                    </button>
-                    <div id="mediaDropdown" class="absolute left-0 mt-2 w-48 bg-white dark:bg-zinc-800 border border-gray-200 dark:border-gray-700 rounded-md shadow-lg opacity-0 invisible lg:group-hover:opacity-100 lg:group-hover:visible transition-all duration-200 z-50">
-                        <a href="media.html" class="block px-4 py-2 text-sm text-gray-900 dark:text-gray-100 hover:bg-gray-100 dark:hover:bg-zinc-700 hover:text-btc-orange nav-link"
-                            style="text-decoration: none;">COVERAGE</a>
-                        <a href="assets/press.pdf" target="_blank" class="block px-4 py-2 text-sm text-gray-900 dark:text-gray-100 hover:bg-gray-100 dark:hover:bg-zinc-700 hover:text-btc-orange nav-link"
-                            style="text-decoration: none;">PRESS</a>
-                    </div>
-                </div>
-            </div>
-            <div class="hidden lg:flex lg:flex-1 lg:justify-end">&nbsp;</div>
-        </nav>
-    </header>
-    <div class="container mx-auto flex justify-center">
-        <div data-pagefind-body
-            class="min-w-full max-w-full lg:min-w-[1000px] lg:max-w-[1000px] px-6 py-6 space-y-10 text-slate-700 dark:text-gray-300">
-            <div class="flex flex-col space-y-4 pt-2 md:pt-2">
-                <div class="bg-white dark:bg-zinc-900 px-6 lg:px-8">
-                    <div class="mx-auto max-w-3xl text-base/7 text-gray-700 dark:text-gray-300">
-                        <div class="flex">
-                            <!-- Sun icon (show in dark mode, clicking switches to light) -->
-                            <svg id="toggleDark_light" class="w-6 h-6 hover:cursor-pointer"
-                                onclick="toggleDarkMode('light')" xmlns="http://www.w3.org/2000/svg" fill="none"
-                                viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="display: none;">
-                                <path stroke-linecap="round" stroke-linejoin="round"
-                                    d="M12 3v2.25m6.364.386-1.591 1.591M21 12h-2.25m-.386 6.364-1.591-1.591M12 18.75V21m-4.773-4.227-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z" />
-                            </svg>
-                            <!-- Moon icon (show in light mode, clicking switches to dark) -->
-                            <svg id="toggleDark_dark" class="w-6 h-6 hover:cursor-pointer"
-                                onclick="toggleDarkMode('dark')" xmlns="http://www.w3.org/2000/svg" fill="none"
-                                viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round"
-                                    d="M21.752 15.002A9.72 9.72 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 3 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 0 0 9.002-5.998Z" />
-                            </svg>
-                        </div>
-                        <h1
-                            class="mt-2 text-4xl font-semibold tracking-tight text-pretty text-gray-900 dark:text-gray-100 sm:text-5xl">
-                            BIP 360</h1>
-                        <h3 class="mt-2 text-2xl font-semibold tracking-tight text-pretty text-btc-orange sm:text-3xl">
-                            to enable Pay-to-Merkle-Root: a proposed first step in advancing Bitcoin quantum resistance
-                        </h3>
+<div class="facts-bar">
+ <dl class="facts wrap">
+  <div><dt>Output</dt><dd>SegWit v2</dd></div>
+  <div><dt>Address</dt><dd class="mono">bc1z…</dd></div>
+  <div><dt>Spending</dt><dd>Script path only</dd></div>
+  <div><dt>Specification</dt><dd>v0.13.0 · Draft</dd></div>
+ </dl>
+</div>
 
-                        <div class="mt-4">
-                            <p>
-                                BIP 360 proposes a new output type for Bitcoin: Pay-to-Merkle-Root (P2MR). P2MR outputs operate with nearly the same functionality as P2TR (Pay-to-Taproot) outputs, but with the quantum-vulnerable keypath spend removed.
-                            </p>
+<section class="section intro" aria-labelledby="about">
+ <div class="wrap">
+  <h2 id="about">BIP 360 <span class="subtitle">to enable Pay-to-Merkle-Root: a proposed first step in advancing Bitcoin quantum resistance</span></h2>
+  <div>
+  <p>BIP 360 proposes a new output type for Bitcoin: Pay-to-Merkle-Root (P2MR). P2MR outputs operate with nearly the same functionality as P2TR (Pay-to-Taproot) outputs, but with the quantum-vulnerable key path spend removed.</p>
+  <p>This proposal has been put forth by co-authors Hunter Beast, Ethan Heilman, and Isabel Foxen Duke to address Bitcoin's most pressing quantum vulnerability: quantum-vulnerable addresses. At present, P2PK and Taproot addresses remain the most vulnerable address types on the network.</p>
+  <p>Given the critical role of Taproot addresses in Bitcoin scaling (including Lightning, BitVM, Ark, and other key technologies), we believe it's prudent to ensure that Bitcoin has a script tree output type that is protected from long-exposure quantum attacks.</p>
+  <p>The team additionally intends to introduce post-quantum signature schemes to protect Bitcoin addresses from potential short-exposure quantum attacks in future proposals. That said, we see the introduction of a quantum-resistant script tree output type as a critical and relatively unobtrusive "first step" in making Bitcoin quantum-resistant.</p>
+  <details class="more-text">
+   <summary>Read more</summary>
+   <blockquote>
+    <p>At present, Bitcoin addresses, especially, but not limited to, Taproot &amp; Satoshi's coins, are not quantum resistant, and are vulnerable to attack in the event of sufficient advancement in quantum computing.</p>
+    <p>The development of Google's "Willow" quantum chip, as well as Microsoft's Majorana 1 chip, has shed light on this vulnerability in recent news, and has called into question our time left until "Q Day."</p>
+   </blockquote>
+  </details>
+  </div>
+ </div>
+</section>
 
-                            <p class="mt-4">
-                                This proposal has been put forth by co-authors Hunter Beast, Ethan Heilman, and Isabel Foxen Duke to address Bitcoin's most pressing quantum vulnerability: quantum-vulnerable addresses. At present, P2PK and Taproot addresses remain the most vulnerable address types on the network.
-                            </p>
+<div class="band">
+ <figure class="wrap">
+  <blockquote cite="https://github.com/bitcoin/bips/blob/master/bip-0360.mediawiki#user-content-Long_Exposure_vs_Short_Exposure_Attacks">
+   <p>“Since long exposure attacks on public keys are likely to be the first quantum-enabled threat to Bitcoin, we propose a script tree output that is resistant to long exposure attacks as <span>a first step in hardening Bitcoin</span> against the potential threat of quantum computers.”</p>
+  </blockquote>
+  <figcaption>BIP 360 · Long Exposure vs Short Exposure Attacks</figcaption>
+ </figure>
+</div>
 
-                            <p>
-                                Given the critical role of Taproot addresses in Bitcoin scaling (including Lightning, BitVM, Ark, and other key technologies), we believe it's prudent to ensure that Bitcoin has a tapscript-native address output type that is protected from long-exposure quantum attacks.
-                            </p>
+<section class="section" id="why" aria-labelledby="why-h">
+ <div class="wrap">
+  <p class="kicker"><span>Why</span><span class="tex" aria-hidden="true">bc1zzmv50jjgxxhww6ve4g5zpewrkjqhr06fyujpm20tuezdlxmfphcqfc80ve</span></p>
+  <h2 id="why-h">Built for long exposure.</h2>
+  <p class="sub">A large enough quantum computer could derive a private key from its public key, and so spend the coins it protects. A <a href="bip360.html#Glossary">long exposure attack</a> works on public keys that stay visible on the blockchain. A Taproot output puts a tweaked public key on chain from the moment it is created. A P2MR output commits only to the Merkle root of its scripts.</p>
+  <div class="grid2">
+   <div class="exp yes">
+    <p class="pill ok">RESISTANT</p>
+    <h3>Long-exposure attacks</h3>
+    <p>Attacks on keys exposed for longer than it takes to confirm a spend. The BIP expects these to be the earliest quantum attacks on Bitcoin.</p>
+   </div>
+   <div class="exp">
+    <p class="pill">NOT COVERED</p>
+    <h3>Short-exposure attacks</h3>
+    <p>Recovering a private key from a public key revealed in the mempool while a spend waits to confirm. Protection against these may require post-quantum signatures, which the authors intend to offer in a separate proposal.</p>
+   </div>
+  </div>
+  <div class="callout">
+   <p><strong>P2MR protects against long-exposure attacks only, and only while public keys stay private.</strong> A P2MR output can become vulnerable whenever its script reveals a public key, and key reuse, xpubs and wallet descriptors reveal public keys too.</p>
+   <p>BIP 360 lists these as fundamentally vulnerable to long exposure attacks: P2PK outputs (e.g. Satoshi's coins, CPU miners), reused outputs, and Taproot outputs (starts with <span class="mono">bc1p</span>).</p>
+  </div>
+  <p class="links-row"><a href="faq.html#quantum-threat">Why could quantum computers threaten Bitcoin?</a><a href="faq.html#quantum-resistant">Does P2MR make Bitcoin quantum resistant?</a><a href="bip360.html#long-exposure-vs-short-exposure-attacks">The full table of output types in the specification</a></p>
+ </div>
+</section>
 
-                            <p>
-                                The team additionally intends to introduce post-quantum signature schemes to protect Bitcoin addresses from potential short-exposure quantum attacks in future proposals. That said, we see the introduction of a quantum-resistant tapscript-native output type as a critical and relatively unobtrusive "first step" in making Bitcoin quantum-resistant.
-                            </p>
-                        </div>
+<section class="section" id="how" aria-labelledby="how-h">
+ <div class="wrap">
+  <p class="kicker"><span>How it works</span><span class="tex" aria-hidden="true">OP_2 OP_PUSHBYTES_32 16d947ca4831aee76999aa2820e5c3b48171bf4927241da9ebe644df9b690df0</span></p>
+  <h2 id="how-h">A script tree, committed by its root.</h2>
+  <p class="sub">P2MR reuses the script trees of Taproot (BIP 341) and tapscript (BIP 342), and removes the key path.</p>
+  <div class="grid3">
+   <div class="card"><p class="n">01</p><h3>Build a script tree</h3><p>Each leaf is a script. Existing tapscript programs work in P2MR without modification.</p></div>
+   <div class="card"><p class="n">02</p><h3>Commit to the root</h3><p>The output's witness program is the 32-byte Merkle root itself, not a tweaked public key.</p></div>
+   <div class="card"><p class="n">03</p><h3>Spend one leaf</h3><p>Reveal the leaf script, its inputs and a control block with the Merkle path. Unused leaves are not revealed.</p></div>
+  </div>
+<pre tabindex="0" role="region" aria-label="Code: the scriptPubKey and the witness of a P2MR output"><span class="c"># scriptPubKey of a P2MR output</span>
+<span class="k">OP_2</span> OP_PUSHBYTES_32 &lt;hash&gt;   <span class="c"># hash = 32-byte Merkle root of the script tree</span>
 
-                        <div class="mt-2 max-w-2xl">
-                            <div id="readMoreContent" class="hidden mb-3">
-                                <figure class="mt-4 border-l border-btc-orange pl-9">
-                                    <blockquote class="font-semibold text-gray-900 dark:text-gray-100">
-                                        <p>At present, Bitcoin addresses, especially, but not limited to, Taproot &
-                                            Satoshi's
-                                            coins, are not quantum resistant, and are vulnerable to attack in the event
-                                            of
-                                            sufficient advancement in quantum computing. </p>
-                                        <p class="mt-4">
-                                            The development of Google's "Willow" quantum chip, as well as Microsoft's
-                                            Majorana 1 chip, has shed light on this vulnerability in recent news, and has
-                                            called into question our time left until "Q Day."
-                                        </p>
-                                    </blockquote>
-                                </figure>
-                            </div>
-                            <button id="toggleButton"
-                                class="text-btc-orange font-semibold hover:cursor-pointer hover:underline"
-                                onclick="toggleReadMore()">Read more...</button>
-                        </div>
+<span class="c"># witness of a spend</span>
+[initial stack elements…, leaf script, control block]
+<span class="c"># control block: 1 + 32·m bytes (P2TR: 33 + 32·m), m = depth of the leaf</span></pre>
+  <p class="links-row"><a href="how-it-works.html#explore">Explore the tree: pick a leaf and see its path</a><a href="how-it-works.html">How it works, step by step</a></p>
+ </div>
+</section>
 
-                        <div class="bg-white my-4 py-16 sm:py-8 lg:py-8 flex items-center justify-center">
-                            <div
-                                class="bg-white rounded-lg shadow-lg border border-gray-200 p-8 pb-9 mx-auto grid max-w-7xl grid-cols-1 gap-10 px-6 lg:grid-cols-12 lg:gap-8 lg:px-8 items-center">
-                                <h2 class="max-w-xl text-3xl font-semibold tracking-tight text-balance text-gray-900 sm:text-4xl lg:col-span-8"
-                                    style="margin-top: 0px; margin-bottom: 0px;">
-                                    Want to stay informed about BIP 360 and quantum computing? Sign up for updates.
-                                </h2>
-                                <div class="w-full max-w-md lg:col-span-4 lg:pt-2">
-                                    <div class="flex justify-center gap-x-4">
-                                        <a href="https://cryptoquick.substack.com/" target="_blank"
-                                            style="text-decoration-line: none; color: white; text-decoration: none;"
-                                            class="flex-none rounded-md bg-orange-500 px-6 py-4 text-lg font-semibold text-white hover:text-white hover:no-underline shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-500 hover:cursor-pointer">
-                                            Subscribe &rarr;
-                                        </a>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+<section class="section" id="spend" aria-labelledby="spend-h">
+ <div class="wrap">
+  <p class="kicker"><span>Watch a spend</span><span class="tex" aria-hidden="true">k₀ = hash_TapLeaf(v || compact_size(size of s) || s) · if q ≠ r, fail</span></p>
+  <h2 id="spend-h">One leaf, one path, one root.</h2>
+  <p class="sub">To spend, the owner reveals a single leaf and the hashes beside its path. Anyone can rebuild the root and compare it with the output. Unlike Taproot, the output itself holds no public key.</p>
+  <div class="anim spend">
+   <input type="checkbox" class="pause-toggle" id="pause-spend">
+   <div class="anim-bar"><label class="pause-label" for="pause-spend">Pause animation</label></div>
+   <div class="flow-wrap">
+    <svg class="anim-svg" viewBox="70 20 440 370" role="img" aria-labelledby="spend-t">
+     <title id="spend-t">Animation: leaf D is hashed with its siblings C, E and AB, one level at a time, up to the Merkle root, which matches the output OP_2 followed by the root.</title>
+     <g class="sv-line">
+      <path d="M100,330 V300 H140 V262 M180,330 V300 H140"/>
+      <path d="M140,262 V200 H310 V150"/>
+      <path d="M260,330 V300 H300 V262 M340,330 V300 H300"/>
+      <path d="M300,262 V236 H370 V212"/>
+      <path d="M440,330 V236 H370"/>
+      <path d="M370,212 V200 H310"/>
+     </g>
+     <g class="a sib2"><rect class="sv-node-on" x="246" y="316" width="28" height="28" rx="5"/><text class="sv-text" x="260" y="374" text-anchor="middle" font-size="20">C</text></g>
+     <g class="a sib3"><rect class="sv-node-on" x="426" y="316" width="28" height="28" rx="5"/><text class="sv-text" x="440" y="374" text-anchor="middle" font-size="20">E</text></g>
+     <g class="a sib4"><rect class="sv-node-on" x="131" y="253" width="18" height="18" rx="4"/><text class="sv-text" x="122" y="269" text-anchor="end" font-size="20">AB</text></g>
+     <rect class="sv-node" x="86" y="316" width="28" height="28" rx="5"/>
+     <rect class="sv-node" x="166" y="316" width="28" height="28" rx="5"/>
+     <g font-size="20" text-anchor="middle"><text class="sv-text-faint" x="100" y="374">A</text><text class="sv-text-faint" x="180" y="374">B</text></g>
+     <g class="glow">
+      <path class="sv-path-hl a s2" d="M340,316 V300 H300 V262"/>
+      <path class="sv-path-hl a s3" d="M300,262 V236 H370 V212"/>
+      <path class="sv-path-hl a s4" d="M370,212 V200 H310 V150"/>
+     </g>
+     <g class="a s1"><rect class="sv-fill-hl glow" x="326" y="316" width="28" height="28" rx="5"/><text class="sv-text-hl" x="340" y="374" text-anchor="middle" font-size="20">D</text></g>
+     <rect class="sv-node-hl a s2" x="291" y="253" width="18" height="18" rx="4"/>
+     <rect class="sv-node-hl a s3" x="361" y="203" width="18" height="18" rx="4"/>
+     <g class="a s4"><rect class="sv-fill-hl glow" x="290" y="112" width="40" height="40" rx="6"/><text class="sv-text" x="342" y="139" font-size="20">Merkle root</text></g>
+     <g class="a s5">
+      <rect class="sv-box-hl" x="150" y="34" width="340" height="44" rx="10"/>
+      <text class="sv-text-strong" x="166" y="63" font-size="20"><tspan class="sv-text-hl">OP_2</tspan> &lt;root&gt; matches</text>
+      <circle class="sv-fill-hl" cx="458" cy="56" r="13"/><path class="sv-check" d="M451,56 l5,5 l9,-10"/>
+      <path class="sv-path-hl" d="M310,108 V82" stroke-width="2.5" stroke-dasharray="4 5"/>
+     </g>
+    </svg>
+    <ol class="steps">
+     <li class="a t1"><b>Reveal leaf D.</b> The leaf script and the inputs it needs. Its tapleaf hash starts the walk.</li>
+     <li class="a t2"><b>Hash it with C.</b> The first 32-byte hash of the Merkle path in the control block.</li>
+     <li class="a t3"><b>Then with E.</b> One level up the tree.</li>
+     <li class="a t4"><b>Then with AB.</b> The last hash reaches the root.</li>
+     <li class="a t5"><b>The root matches the output.</b> It equals the 32 bytes after <span class="mono">OP_2</span>, so the leaf script is executed.</li>
+    </ol>
+   </div>
+  </div>
+  <p class="note">At each level the two hashes are put in lexicographic order before hashing, exactly as in Taproot. <a href="how-it-works.html#spend">More on spending</a></p>
+ </div>
+</section>
 
+<section class="section" id="compare" aria-labelledby="compare-h">
+ <div class="wrap">
+  <p class="kicker"><span>P2MR vs P2TR</span><span class="tex" aria-hidden="true">control block 33 + 32·m → 1 + 32·m · bc1p… → bc1z…</span></p>
+  <h2 id="compare-h">Same tree. No key path.</h2>
+  <div class="table-scroll" role="region" aria-label="Table: P2TR compared with P2MR" tabindex="0">
+   <table class="stack">
+    <caption><i>m</i> is the depth of the spent leaf in the script tree.</caption>
+    <thead><tr><td></td><th scope="col">P2TR (Taproot)</th><th scope="col">P2MR (BIP 360)</th></tr></thead>
+    <tbody>
+     <tr><th scope="row">SegWit version</th><td data-label="P2TR (Taproot)">1 · <span class="mono">bc1p…</span></td><td data-label="P2MR (BIP 360)" class="hl">2 · <span class="mono">bc1z…</span></td></tr>
+     <tr><th scope="row">Witness program</th><td data-label="P2TR (Taproot)">Tweaked public key</td><td data-label="P2MR (BIP 360)" class="hl">Merkle root of the script tree</td></tr>
+     <tr><th scope="row">Key path spend</th><td data-label="P2TR (Taproot)">Yes</td><td data-label="P2MR (BIP 360)" class="hl">No</td></tr>
+     <tr><th scope="row">Script path spend</th><td data-label="P2TR (Taproot)">Yes</td><td data-label="P2MR (BIP 360)">Yes</td></tr>
+     <tr><th scope="row">Control block</th><td data-label="P2TR (Taproot)">33 + 32·m bytes</td><td data-label="P2MR (BIP 360)" class="hl">1 + 32·m bytes</td></tr>
+     <tr><th scope="row">Output size</th><td data-label="P2TR (Taproot)">Same</td><td data-label="P2MR (BIP 360)">Same</td></tr>
+     <tr><th scope="row">Vulnerable to long exposure</th><td data-label="P2TR (Taproot)">Yes</td><td data-label="P2MR (BIP 360)" class="hl">No, unless a script reveals a public key</td></tr>
+     <tr><th scope="row">Privacy</th><td data-label="P2TR (Taproot)">A key path spend does not reveal whether any script paths exist</td><td data-label="P2MR (BIP 360)">Every spend reveals that a script tree is used</td></tr>
+    </tbody>
+   </table>
+  </div>
+  <p class="note">When both are script path spends, P2TR and P2MR give the same privacy. <a href="how-it-works.html#sizes">Witness sizes compared</a></p>
+ </div>
+</section>
 
-                        <div class="max-w-2xl">
-                            <h2
-                                style="margin-top: 0px; margin-bottom: 0px;"
-                                class="text-3xl font-semibold tracking-tight text-pretty text-gray-900 dark:text-gray-100">
-                                MAKE BITCOIN
-                                QUANTUM RESISTANT</h2>
-                            <p class="mt-4">Industry roadmaps—led by companies including IBM, Google, Microsoft, Amazon,
-                                and Intel—suggest that quantum computers may be able to break ECDSA cryptography used
-                                in Bitcoin in as little as 2-5 years. The US federal
-                                government, additionally, has issued a mandate to phase out use of ECDSA cryptography
-                                entirely by 2035.</p>
-                            <p class="mt-4">While the amount of time we have to prepare for a quantum event is
-                                uncertain, it seems reasonable to ensure that Bitcoin is prepared for a range of
-                                possible outcomes. Additionally, we must consider the total time needed for an effective
-                                transition—at the BIP level, the software level, the infrastructure level, and the
-                                user-transition level.</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
+<section class="section" id="status" aria-labelledby="status-h">
+ <div class="wrap">
+  <p class="kicker"><span>Status</span><span class="tex" aria-hidden="true">Status: Draft · Version: 0.13.0 · Assigned: 2024-12-18 · Requires: 340, 341, 342</span></p>
+  <h2 id="status-h">A Draft, open for review.</h2>
+  <p class="sub">BIP 360 is a Draft in the bitcoin/bips repository, by Hunter Beast, Ethan Heilman and Isabel Foxen Duke. It has not been activated on Bitcoin, and the BIP does not define how or when it would be.</p>
+  <div class="grid3">
+   <a class="card" href="implementations.html"><h3>Implementations &amp; tests</h3><p>Reference code, test vectors and experimental implementations, with their latest commits.</p><p class="more">See the code →</p></a>
+   <a class="card" href="status.html"><h3>Status &amp; history</h3><p>Where BIP 360 stands in the BIP process, and every version since 2024.</p><p class="more">See the timeline →</p></a>
+   <a class="card" href="contribute.html"><h3>Get involved</h3><p>Review the text, run the test vectors, try the code, or improve this site.</p><p class="more">Ways to help →</p></a>
+  </div>
+ </div>
+</section>
 
-            <section class="isolate overflow-hidden bg-white dark:bg-zinc-900 px-6 lg:px-8">
-                <div class="relative mx-auto max-w-2xl py-2 sm:py-2 lg:max-w-4xl">
-                    <figure class="grid grid-cols-1 items-center gap-x-6 gap-y-6 lg:gap-x-10">
-                        <div class="relative col-span-2 lg:col-start-1 lg:row-start-2">
-                            <svg viewBox="0 0 162 128" fill="none" aria-hidden="true"
-                                class="absolute -top-12 left-0 -z-10 h-32 stroke-gray-900/10">
-                                <path id="b56e9dab-6ccb-4d32-ad02-6b4bb5d9bbeb"
-                                    d="M65.5697 118.507L65.8918 118.89C68.9503 116.314 71.367 113.253 73.1386 109.71C74.9162 106.155 75.8027 102.28 75.8027 98.0919C75.8027 94.237 75.16 90.6155 73.8708 87.2314C72.5851 83.8565 70.8137 80.9533 68.553 78.5292C66.4529 76.1079 63.9476 74.2482 61.0407 72.9536C58.2795 71.4949 55.276 70.767 52.0386 70.767C48.9935 70.767 46.4686 71.1668 44.4872 71.9924L44.4799 71.9955L44.4726 71.9988C42.7101 72.7999 41.1035 73.6831 39.6544 74.6492C38.2407 75.5916 36.8279 76.455 35.4159 77.2394L35.4047 77.2457L35.3938 77.2525C34.2318 77.9787 32.6713 78.3634 30.6736 78.3634C29.0405 78.3634 27.5131 77.2868 26.1274 74.8257C24.7483 72.2185 24.0519 69.2166 24.0519 65.8071C24.0519 60.0311 25.3782 54.4081 28.0373 48.9335C30.703 43.4454 34.3114 38.345 38.8667 33.6325C43.5812 28.761 49.0045 24.5159 55.1389 20.8979C60.1667 18.0071 65.4966 15.6179 71.1291 13.7305C73.8626 12.8145 75.8027 10.2968 75.8027 7.38572C75.8027 3.6497 72.6341 0.62247 68.8814 1.1527C61.1635 2.2432 53.7398 4.41426 46.6119 7.66522C37.5369 11.6459 29.5729 17.0612 22.7236 23.9105C16.0322 30.6019 10.618 38.4859 6.47981 47.558L6.47976 47.558L6.47682 47.5647C2.4901 56.6544 0.5 66.6148 0.5 77.4391C0.5 84.2996 1.61702 90.7679 3.85425 96.8404L3.8558 96.8445C6.08991 102.749 9.12394 108.02 12.959 112.654L12.959 112.654L12.9646 112.661C16.8027 117.138 21.2829 120.739 26.4034 123.459L26.4033 123.459L26.4144 123.465C31.5505 126.033 37.0873 127.316 43.0178 127.316C47.5035 127.316 51.6783 126.595 55.5376 125.148L55.5376 125.148L55.5477 125.144C59.5516 123.542 63.0052 121.456 65.9019 118.881L65.5697 118.507Z" />
-                                <use href="#b56e9dab-6ccb-4d32-ad02-6b4bb5d9bbeb" x="86" />
-                            </svg>
-                            <blockquote class="text-xl/8 font-semibold text-gray-900 dark:text-gray-100 sm:text-2xl/9">
-                                <p class="italic">A smooth and effective QR transition plan for Bitcoin could take
-                                    several years to execute—with more prep time inevitably leading to better security
-                                    outcomes for all.</p>
-                            </blockquote>
-                        </div>
-                        <div class="col-end-1 w-16 lg:row-span-4 lg:w-72">
-                            <img class="rounded-xl bg-amber-50 lg:rounded-3xl" src="images/hunter_beast_bip360.PNG"
-                                alt="">
-                        </div>
-                        <figcaption class="text-base lg:col-start-1 lg:row-start-3">
-                            <div class="font-semibold text-gray-900 dark:text-gray-100">Hunter Beast</div>
-                            <div class="mt-1 text-gray-500 dark:text-gray-400">Co-Author of BIP 360</div>
-                        </figcaption>
-                    </figure>
-                </div>
-            </section>
+<section class="section" id="prepared" aria-labelledby="prepared-h">
+ <div class="wrap">
+  <div class="prepared">
+   <div>
+    <h2 id="prepared-h">MAKE BITCOIN QUANTUM RESISTANT</h2>
+    <p class="sub">While the amount of time we have to prepare for a quantum event is uncertain, it seems reasonable to ensure that Bitcoin is prepared for a range of possible outcomes. Additionally, we must consider the total time needed for an effective transition—at the BIP level, the software level, the infrastructure level, and the user-transition level.</p>
+   </div>
+   <div>
+    <p class="kicker"><span>From BIP 360</span><span class="tex" aria-hidden="true">bip-0360.mediawiki @ 01b72c1d9261c9c8fef2708387824180c217ee4f</span></p>
+    <figure class="bipquote">
+     <blockquote><p>“While it is unclear when or if CRQCs will become viable in the future, we propose the addition of a quantum-resistant, script tree output type for those interested in this level of protection.”</p></blockquote>
+     <figcaption>Motivation</figcaption>
+    </figure>
+    <figure class="bipquote">
+     <blockquote><p>“Additionally, according to NIST IR 8547, Elliptic Curve Cryptography (ECC) is planned to be disallowed within the US federal government after 2035 (with an exception made for hybrid cryptography, or the use of ECC and post-quantum algorithms together).”</p></blockquote>
+     <figcaption>Motivation</figcaption>
+    </figure>
+    <figure class="bipquote">
+     <blockquote><p>“This BIP does not take a position on any specific quantum computing timeline, but rather proposes a flexible and unobtrusive option for users that wish to mitigate this risk according to their own estimate of the timeline.”</p></blockquote>
+     <figcaption>Conclusion</figcaption>
+    </figure>
+   </div>
+  </div>
 
-
-            <div class="bg-white dark:bg-zinc-900 pb-12">
-                <div class="mx-auto max-w-7xl sm:px-6 lg:px-8">
-                    <div
-                        class="relative isolate overflow-hidden bg-orange-400 px-6 py-8 shadow-2xl sm:rounded-3xl sm:px-8 xl:py-8 text-center">
-                        <p class="mx-auto mt-6 max-w-2xl text-center text-2xl text-white">For updates on the state of
-                            quantum computing, potential impacts on Bitcoin, and proposals for impact mitigation
-                            (including BIP 360), <b>subscribe below</b>.</p>
-                        <div class="mx-auto mt-10 mb-10 max-w-md gap-x-4">
-                            <!-- <iframe src="https://cryptoquick.substack.com/embed" width="100%" height="320"
-                                style="background:blue !important;" scrolling="no"></iframe> -->
-                            <a href="https://cryptoquick.substack.com" target="_blank"
-                                class="flex-none rounded-md bg-white px-6 py-5 text-sm font-semibold text-gray-900 shadow-xs hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Subscribe
-                                &rarr;</a>
-                        </div>
-                        <svg viewBox="0 0 1024 1024" class="absolute top-1/2 left-1/2 -z-10 size-256 -translate-x-1/2"
-                            aria-hidden="true">
-                            <circle cx="512" cy="512" r="512" fill="url(#759c1415-0410-454c-8f7c-9a820de03641)"
-                                fill-opacity="0.7" />
-                            <defs>
-                                <radialGradient id="759c1415-0410-454c-8f7c-9a820de03641" cx="0" cy="0" r="1"
-                                    gradientUnits="userSpaceOnUse"
-                                    gradientTransform="translate(512 512) rotate(90) scale(512)">
-                                    <stop stop-color="#ff6900" />
-                                    <stop offset="1" stop-color="#ffb86a" stop-opacity="0" />
-                                </radialGradient>
-                            </defs>
-                        </svg>
-                    </div>
-                </div>
-            </div>
-
-            <hr class="border-slate-700" />
-
-            <div data-pagefind-ignore class="w-full flex flex-col items-center space-y-2 text-center">
-                <div class="flex items-center space-x-2">
-                    <p class="font-bold">Updated:</p>
-                    <p class="font-bold">December 2025</p>
-                </div>
-
-                <p class="pt-4 text-sm">All content is owned and licensed by the respective author(s).</p>
-            </div>
-        </div>
+  <div class="hunter">
+   <figure class="mascot">
+    <picture>
+     <source type="image/webp" srcset="images/hunter_beast_bip360-360.webp 360w, images/hunter_beast_bip360-720.webp 720w" sizes="(max-width: 900px) 260px, 340px">
+     <img src="images/hunter_beast_bip360.PNG" width="2448" height="3854" loading="lazy" decoding="async" alt="The BIP 360 mascot: a smiling cartoon cougar with glasses, standing with its hands on its hips, wearing a black t-shirt that reads “B.I.P-360 PREPARED NOT SCARED”.">
+    </picture>
+   </figure>
+   <div>
+    <p class="slogan">Prepared<br><span>not scared.</span></p>
+    <figure>
+     <blockquote>
+      <p>A smooth and effective QR transition plan for Bitcoin could take several years to execute—with more prep time inevitably leading to better security outcomes for all.</p>
+     </blockquote>
+     <figcaption class="who"><b>Hunter Beast</b><span>Co-Author of BIP 360</span></figcaption>
+    </figure>
+    <div class="sub-cta">
+     <a class="btn primary" href="https://cryptoquick.substack.com/">Subscribe →</a>
+     <p>Want to stay informed about BIP 360 and quantum computing? Sign up for updates.</p>
     </div>
-
+   </div>
+  </div>
+ </div>
+</section>
+<nav class="pager wrap" aria-label="Previous and next page"><a class="next" rel="next" href="how-it-works.html"><span>Next</span>How it works</a></nav>
+</main>
+<footer class="site-footer">
+ <div class="wrap">
+  <div class="cols">
+   <div>
+    <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span><b>BIP 360</b> <span class="full">Pay-to-Merkle-Root</span></a>
+    <p>BIP 360 is a Draft proposal. It has not been activated on Bitcoin.</p>
+    <p>This site follows BIP 360 version 0.13.0, as of bitcoin/bips commit <a href="https://github.com/bitcoin/bips/blob/01b72c1d9261c9c8fef2708387824180c217ee4f/bip-0360.mediawiki"><span class="mono">01b72c1</span></a>.</p>
+   </div>
+   <div>
+    <h2>Explore</h2>
+    <ul><li><a href="./">Overview</a></li><li><a href="how-it-works.html">How it works</a></li><li><a href="bip360.html">Specification</a></li><li><a href="implementations.html">Implementations</a></li><li><a href="status.html">Status</a></li><li><a href="media.html">Media</a></li><li><a href="faq.html">FAQ</a></li><li><a href="contribute.html">Get involved</a></li></ul>
+   </div>
+   <div>
+    <h2>Source</h2>
+    <ul><li><a href="https://github.com/bitcoin/bips/blob/master/bip-0360.mediawiki">BIP 360 in bitcoin/bips</a></li><li><a href="https://github.com/cryptoquick/bip360.org/blob/main/index.html">Edit this page on GitHub</a></li><li><a href="https://github.com/cryptoquick/bip360.org/issues">Report an issue</a></li><li><a href="https://github.com/cryptoquick/bip360.org">Source of this site</a></li></ul>
+   </div>
+  </div>
+  <div class="fine">
+   <p>All content is owned and licensed by the respective author(s). This website makes no claim of ownership. The text of BIP 360 is licensed under BSD-3-Clause.</p>
+   <p>Page updated 2026-12-17</p>
+  </div>
+ </div>
+</footer>
+</body>
 </html>
